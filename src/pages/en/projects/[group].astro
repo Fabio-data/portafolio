@@ -1,0 +1,14 @@
+---
+import Group from "../../../components/Group.astro";
+import { pillars, type Pillar } from "../../../i18n";
+
+export function getStaticPaths() {
+  return (Object.keys(pillars) as Pillar[]).map((group) => ({
+    params: { group: pillars[group].slug.en },
+    props: { group },
+  }));
+}
+const { group } = Astro.props;
+---
+
+<Group lang="en" group={group} />

@@ -13,9 +13,13 @@ export const site = {
   github: "https://github.com/Fabio-data",
 };
 
-export const pillars: Record<Pillar, { label: T; numeral: string; text: T }> = {
+// slug: nombre del grupo en la URL de su página. color: tono de su palabra gigante. art: ilustración de su página.
+export const pillars: Record<Pillar, { label: T; numeral: string; text: T; slug: T; color: string; art: string }> = {
   ingenieria: {
     numeral: "一",
+    slug: { es: "ingenieria-de-datos", en: "data-engineering" },
+    color: "#1f3a5f",
+    art: "/img/kigo/dragon.webp",
     label: { es: "Ingeniería de datos", en: "Data engineering" },
     text: {
       es: "Pipelines ETL orquestados que llevan los datos desde sus fuentes (SAP, APIs, archivos) hasta un modelo limpio, validado y listo para usarse.",
@@ -24,6 +28,9 @@ export const pillars: Record<Pillar, { label: T; numeral: string; text: T }> = {
   },
   automatizacion: {
     numeral: "二",
+    slug: { es: "automatizaciones", en: "automation" },
+    color: "#7a2130",
+    art: "/img/kigo/pulpo.webp",
     label: { es: "Automatizaciones", en: "Automation" },
     text: {
       es: "Flujos que eliminan trabajo manual: integraciones entre sistemas, bots y procesos con n8n y Power Automate.",
@@ -32,6 +39,9 @@ export const pillars: Record<Pillar, { label: T; numeral: string; text: T }> = {
   },
   analisis: {
     numeral: "三",
+    slug: { es: "analisis-y-bi", en: "analytics-bi" },
+    color: "#24484a",
+    art: "/img/kigo/koi.webp",
     label: { es: "Análisis y BI", en: "Analytics & BI" },
     text: {
       es: "Tableros y modelos sobre datos confiables, para que cada área decida con la misma versión de la verdad.",
@@ -40,11 +50,16 @@ export const pillars: Record<Pillar, { label: T; numeral: string; text: T }> = {
   },
 };
 
+/** Ruta de la página de un grupo en cada idioma. */
+export const groupPath = (lang: Lang, group: Pillar) =>
+  lang === "es" ? `/es/proyectos/${pillars[group].slug.es}/` : `/en/projects/${pillars[group].slug.en}/`;
+
 export const projects: {
   pillar: Pillar;
   published: boolean;
   title: T;
   text: T;
+  image: string;
   tags: string[];
   links: { label: T; href: string }[];
 }[] = [
@@ -56,6 +71,7 @@ export const projects: {
       es: "Predice qué clientes abandonarán su solicitud de crédito. Detecta 7 de cada 10 con un modelo LightGBM calibrado, entrenamiento reproducible, pruebas y app desplegada.",
       en: "Predicts which customers will abandon their credit application. Catches 7 out of 10 with a calibrated LightGBM model, reproducible training, tests and a deployed app.",
     },
+    image: "/img/proyecto-desistimiento.webp",
     tags: ["Python", "LightGBM", "Streamlit", "CI"],
     links: [
       { label: { es: "Código", en: "Code" }, href: "https://github.com/Fabio-data/Modelo-Desistimiento-de-clientes" },
@@ -71,6 +87,7 @@ export const projects: {
       es: "Proyecto de ingeniería de datos en desarrollo. Pronto estará publicado aquí con su código y documentación.",
       en: "Data engineering project in progress. It will be published here soon with its code and documentation.",
     },
+    image: "/img/cascada.webp",
     tags: [],
     links: [],
   },
@@ -82,6 +99,7 @@ export const projects: {
       es: "Flujo de automatización en desarrollo. Pronto estará publicado aquí con su código y documentación.",
       en: "Automation workflow in progress. It will be published here soon with its code and documentation.",
     },
+    image: "/img/paisaje-biombo.webp",
     tags: [],
     links: [],
   },
@@ -203,7 +221,8 @@ export const ui = {
     focusSub: "Tres frentes, un mismo objetivo: que los datos lleguen limpios y a tiempo.",
     projectsTitle: "Proyectos",
     projectsSub: "Problemas reales con código abierto. La lista crece con cada proyecto que termino.",
-    all: "Todos",
+    groupCta: "Ver proyectos",
+    otherGroups: "Otros frentes",
     published: "Publicado",
     building: "En construcción",
     experienceTitle: "Experiencia",
@@ -214,7 +233,7 @@ export const ui = {
     contactB: "no fluyen",
     contactC: "?",
     contactLead: "Cuéntame el contexto y el resultado que buscas.",
-    credits: "Ilustraciones: pinturas y grabados japoneses de los siglos XVI al XIX (Kano Motonobu, Kano Chōkichi, Matsumura Goshun, Kubo Shunman, Kushiro Unsen), dominio público, The Metropolitan Museum of Art.",
+    credits: "Ilustraciones: pinturas y grabados japoneses de los siglos XVI al XIX (Kano Motonobu, Kano Chōkichi, Matsumura Goshun, Kubo Shunman, Kushiro Unsen), dominio público, The Metropolitan Museum of Art. Dragón, pulpo, koi y árbol: Kigo Studio (kigo.studio).",
   },
   en: {
     title: "Fabio Marulanda — Data Engineer",
@@ -235,7 +254,8 @@ export const ui = {
     focusSub: "Three fronts, one goal: data that arrives clean and on time.",
     projectsTitle: "Projects",
     projectsSub: "Real problems, open code. The list grows with every project I finish.",
-    all: "All",
+    groupCta: "See projects",
+    otherGroups: "Other areas",
     published: "Published",
     building: "In progress",
     experienceTitle: "Experience",
@@ -246,6 +266,6 @@ export const ui = {
     contactB: "doesn't flow",
     contactC: "?",
     contactLead: "Tell me the context and the outcome you're after.",
-    credits: "Illustrations: Japanese paintings and prints, 16th to 19th century (Kano Motonobu, Kano Chōkichi, Matsumura Goshun, Kubo Shunman, Kushiro Unsen), public domain, The Metropolitan Museum of Art.",
+    credits: "Illustrations: Japanese paintings and prints, 16th to 19th century (Kano Motonobu, Kano Chōkichi, Matsumura Goshun, Kubo Shunman, Kushiro Unsen), public domain, The Metropolitan Museum of Art. Dragon, octopus, koi and tree: Kigo Studio (kigo.studio).",
   },
 } as const;

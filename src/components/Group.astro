@@ -1,0 +1,70 @@
+---
+// Página de un grupo de proyectos (ingeniería de datos, automatizaciones, análisis y BI).
+import Band from "./Band.astro";
+import Base from "../layouts/Base.astro";
+import { groupPath, pillars, projects, site, ui, type Lang, type Pillar } from "../i18n";
+
+interface Props {
+  lang: Lang;
+  group: Pillar;
+}
+const { lang, group } = Astro.props;
+const t = ui[lang];
+const g = pillars[group];
+const list = projects.filter((p) => p.pillar === group);
+const others = (Object.keys(pillars) as Pillar[]).filter((k) => k !== group);
+---
+
+<Base
+  lang={lang}
+  title={`${g.label[lang]} — ${site.name}`}
+  description={g.text[lang]}
+  paths={{ es: groupPath("es", group), en: groupPath("en", group) }}
+>
+  <section class="group-hero" style={`--tone:${g.color}`}>
+    <img class="hero-bg" src="/img/montanas-niebla.webp" alt="" width="2200" height="1127" />
+    <div>
+      <span class="hero-kanji" aria-hidden="true">{g.numeral}</span>
+      <p class="eyebrow"><a href={`/${lang}/#proyectos`}>← {t.projectsTitle}</a></p>
+      <h1>{g.label[lang]}</h1>
+      <p class="lead">{g.text[lang]}</p>
+    </div>
+    <img class="figure" src={g.art} alt="" />
+  </section>
+
+  <section class="block">
+    <h2><span class="mark" aria-hidden="true">作</span>{t.projectsTitle}</h2>
+    <div class="work">
+      {list.map((p) => (
+        <article class:list={["work-card", { pending: !p.published }]}>
+          <div class="work-text">
+            <p class="card-meta">
+              <span>{g.label[lang]}</span>
+              <span class="status">{p.published ? t.published : t.building}</span>
+            </p>
+            <h3>{p.title[lang]}</h3>
+            <p>{p.text[lang]}</p>
+            {p.tags.length > 0 && <ul class="tags">{p.tags.map((tag) => <li>{tag}</li>)}</ul>}
+            <div class="work-foot">
+              <p class="card-links">
+                {p.links.map((l) => <a href={l.href} target="_blank" rel="noopener">{l.label[lang]} ↗</a>)}
+              </p>
+              <span class="seal" aria-hidden="true">{g.numeral}</span>
+            </div>
+          </div>
+          <img class="work-img" src={p.image} alt="" loading="lazy" />
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>{t.otherGroups}</h2>
+    <div class="bands">
+      {others.map((k) => <Band lang={lang} group={k} />)}
+    </div>
+    <div class="actions">
+      <a class="btn btn-ink" href={`/${lang}/#contacto`}>{t.ctaContact}</a>
+    </div>
+  </section>
+</Base>
