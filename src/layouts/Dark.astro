@@ -1,0 +1,90 @@
+---
+// Layout compartido del sitio "Refinería de datos": <head>, menú, idiomas y pie de accesibilidad.
+// En la home los enlaces son anclas; en páginas internas llevan a las secciones de la home.
+import { Font } from "astro:assets";
+import "../styles/refinery.css";
+import { sections, site, ui, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  /** Ruta de esta misma página en cada idioma (selector ES/EN, hreflang). */
+  paths: Record<Lang, string>;
+  /** Home con planta 3D: anclas locales e indicador de encendido. */
+  home?: boolean;
+  /** Sección del menú marcada como actual en páginas internas. */
+  current?: string;
+  bodyClass?: string;
+}
+const { lang, title, description, paths, home = false, current, bodyClass } = Astro.props;
+const t = ui[lang];
+const S = sections[lang];
+const base = home ? "" : `/${lang}/`;
+// URL absolutas (hreflang, canonical, og) solo cuando hay dominio configurado en astro.config.
+const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : null);
+---
+
+<!doctype html>
+<html lang={lang} class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      document.documentElement.classList.replace("no-js", "js");
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches) document.documentElement.classList.add("motion");
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.fullName} />
+    <meta name="theme-color" content="#0d1317" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {abs(paths.es) && <link rel="alternate" hreflang="es" href={abs(paths.es)} />}
+    {abs(paths.en) && <link rel="alternate" hreflang="en" href={abs(paths.en)} />}
+    {abs(paths.es) && <link rel="alternate" hreflang="x-default" href={abs(paths.es)} />}
+    {abs(paths[lang]) && <link rel="canonical" href={abs(paths[lang])} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === "es" ? "es_CO" : "en_US"} />
+    {abs(paths[lang]) && <meta property="og:url" content={abs(paths[lang])} />}
+    {abs(`/og-${lang}.png`) && <meta property="og:image" content={abs(`/og-${lang}.png`)} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-sans" preload />
+    <Font cssVariable="--font-mono" preload />
+  </head>
+  <body class={bodyClass}>
+    <a class="skip" href="#main">{t.skip}</a>
+    <slot name="before" />
+
+    <header class="top">
+      <a class="brand" href={home ? "#inicio" : `/${lang}/`}>fabio<span>.refinery</span></a>
+      <nav aria-label={S.navLabel}>
+        {
+          S.labels.map((label, i) => (
+            <a href={`${base}#${S.ids[i]}`} data-nav={S.ids[i]} aria-current={current === S.ids[i] ? "location" : undefined}>
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+      <div class="top-end">
+        {
+          home && (
+            <p class="power" aria-hidden="true">
+              {S.power} <span data-power>0%</span>
+            </p>
+          )
+        }
+        <div class="langs" role="group" aria-label={S.langLabel}>
+          <a href={paths.es} hreflang="es" lang="es" aria-current={lang === "es" ? "page" : undefined}>ES</a>
+          <a href={paths.en} hreflang="en" lang="en" aria-current={lang === "en" ? "page" : undefined}>EN</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+  </body>
+</html>

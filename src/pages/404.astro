@@ -1,0 +1,56 @@
+---
+// 404: una caja que no llegó a la planta. Bilingüe en una sola página.
+import Dark from "../layouts/Dark.astro";
+---
+
+<Dark lang="es" title="404 · Registro no encontrado · Fabio Marulanda" description="La página que buscas no existe. Page not found." paths={{ es: "/es/", en: "/en/" }}>
+  <section class="nf">
+    <p class="station">task failed · exit 404</p>
+    <h1>Esta caja no llegó a la planta.</h1>
+    <p class="lead" lang="en">This record never reached the plant.</p>
+    <p class="nf-log" aria-hidden="true">SELECT * FROM paginas WHERE ruta = '<span data-path>/</span>'; → 0 filas</p>
+    <div class="nf-actions">
+      <a class="btn" href="/es/">Volver a la planta</a>
+      <a class="btn btn--ghost" href="/en/" lang="en">Back to the plant</a>
+    </div>
+  </section>
+</Dark>
+
+<script is:inline>
+  document.querySelector("[data-path]").textContent = location.pathname;
+</script>
+
+<style>
+  .nf {
+    min-height: 100dvh;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 1.2rem;
+    padding: calc(var(--top-h) + 2rem) var(--gutter) 3rem;
+    background: radial-gradient(50rem 30rem at 80% 20%, rgba(243, 166, 64, 0.12), transparent 60%), var(--bg);
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 1.4rem + 5vw, 6rem);
+    font-weight: 700;
+    font-stretch: 78%;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    max-width: 14ch;
+    text-wrap: balance;
+  }
+
+  .nf-log {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .nf-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+  }
+</style>

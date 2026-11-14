@@ -1,0 +1,444 @@
+---
+// Caso completo: modelo de desistimiento, en el lenguaje de la refinería.
+import { Picture } from "astro:assets";
+import Dark from "../layouts/Dark.astro";
+import appShot from "../assets/proyecto-app.png";
+import { caseModel as c, sections, site, ui, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const ids = sections[lang].ids;
+const locale = lang === "es" ? "es-CO" : "en-US";
+const dec = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const back = `/${lang}/#${ids[3]}`;
+const L = {
+  es: { kind: "Proyecto · ciencia de datos", appAlt: "La app en Streamlit: formulario con los datos del cliente y un resultado de 21,7 % de probabilidad de desistir, riesgo bajo." },
+  en: { kind: "Project · data science", appAlt: "The Streamlit app: a customer data form and a result of 21.7% drop-off probability, low risk." },
+}[lang];
+const metrics = [
+  { key: "roc", label: "ROC-AUC" },
+  { key: "pr", label: "PR-AUC" },
+  { key: "f1", label: "F1" },
+] as const;
+---
+
+<Dark lang={lang} title={`${c.title[lang]} · ${site.name}`} description={c.summary[lang]} paths={c.path} current={ids[3]}>
+  <article class="case">
+    <div class="case-top wrap">
+    <header class="case-hero">
+      <p class="station">{L.kind}</p>
+      <h1>{c.title[lang]}</h1>
+      <p class="lead">{c.summary[lang]}</p>
+      <dl class="facts">
+        {
+          c.facts.map((f) => (
+            <div>
+              <dt>{f.k[lang]}</dt>
+              <dd>{f.v[lang]}</dd>
+            </div>
+          ))
+        }
+      </dl>
+      <div class="case-links">
+        {
+          c.links.map((l, i) => (
+            <a class:list={["btn", { "btn--ghost": i > 0 }]} href={l.href} target="_blank" rel="noopener">
+              {l.label[lang]} ↗
+            </a>
+          ))
+        }
+      </div>
+    </header>
+
+    <figure class="case-shot">
+      <Picture src={appShot} formats={["avif", "webp"]} widths={[720, 1440]} sizes="(min-width: 1080px) 40vw, 100vw" alt={L.appAlt} loading="eager" />
+    </figure>
+    </div>
+
+    <section class="case-block wrap" aria-labelledby="result-title" data-reveal>
+      <h2 id="result-title" class="station">{t.caseResult}</h2>
+      <p class="result">{c.result[lang]}</p>
+    </section>
+
+    <section class="case-block wrap" aria-labelledby="compare-title" data-reveal>
+      <h2 id="compare-title" class="station">{t.caseCompare}</h2>
+      <div class="table-wrap">
+        <table class="cmp">
+          <caption>{t.caseCompareNote}</caption>
+          <thead>
+            <tr>
+              <th scope="col">{t.caseModel}</th>
+              {metrics.map((m) => <th scope="col">{m.label}</th>)}
+            </tr>
+          </thead>
+          <tbody>
+            {
+              c.models.map((m) => (
+                <tr class:list={{ "is-best": m.best }}>
+                  <th scope="row">
+                    {m.best && <span aria-hidden="true">✓ </span>}
+                    {m.name[lang]}
+                  </th>
+                  {metrics.map((k) => (
+                    <td style={`--v:${m[k.key]}`}>
+                      <span class="num">{dec.format(m[k.key])}</span>
+                      <span class="bar" aria-hidden="true" />
+                    </td>
+                  ))}
+                </tr>
+              ))
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="case-block wrap" aria-labelledby="how-title">
+      <h2 id="how-title" class="station">{t.caseHow}</h2>
+      <ol class="steps">
+        {
+          c.steps.map((s, i) => (
+            <li data-reveal>
+              <span class="step-n" aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
+              <h3>{s.title[lang]}</h3>
+              <p>{s.text[lang]}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <section class="case-block case-two wrap" aria-labelledby="honest-title" data-reveal>
+      <div>
+        <h2 id="honest-title" class="station">{t.caseHonest}</h2>
+        <p class="honest">{c.honest[lang]}</p>
+      </div>
+      <div>
+        <h3 class="station">{t.caseLimits}</h3>
+        <ul class="limits">{c.limits[lang].map((l) => <li>{l}</li>)}</ul>
+      </div>
+    </section>
+
+    <section class="case-block case-end wrap" aria-labelledby="stack-title">
+      <div>
+        <h2 id="stack-title" class="station">{t.caseStack}</h2>
+        <ul class="chips">{c.stack.map((s) => <li>{s}</li>)}</ul>
+      </div>
+      <a class="btn" href={back}>← {t.caseBack}</a>
+    </section>
+  </article>
+  <footer class="foot wrap case-foot">© {new Date().getFullYear()} {site.fullName}</footer>
+</Dark>
+
+<script>
+  import { gsap } from "gsap";
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  gsap.registerPlugin(ScrollTrigger);
+  if (document.documentElement.classList.contains("motion")) {
+    gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
+      gsap.from(el, {
+        y: 24,
+        autoAlpha: 0,
+        duration: 0.9,
+        ease: "expo.out",
+        clearProps: "transform,opacity,visibility",
+        scrollTrigger: { trigger: el, start: "top 85%", once: true },
+      });
+    });
+  }
+</script>
+
+<style>
+  .case {
+    padding: calc(var(--top-h) + clamp(3rem, 8vw, 6rem)) var(--gutter) clamp(4rem, 8vw, 7rem);
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, rgba(243, 166, 64, 0.12), transparent 60%),
+      var(--bg);
+  }
+
+  .case-hero {
+    display: grid;
+    gap: 1.2rem;
+    justify-items: start;
+  }
+
+  h1 {
+    font-size: clamp(2.8rem, 1.6rem + 5vw, 6.4rem);
+    font-weight: 700;
+    font-stretch: 78%;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+    max-width: 14ch;
+    text-wrap: balance;
+  }
+
+  .lead {
+    max-width: 44ch;
+    color: var(--ink-2);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.2rem 2rem;
+    width: 100%;
+    max-width: 44rem;
+    margin-top: 1rem;
+  }
+
+  .facts div {
+    padding-top: 0.6rem;
+    border-top: 1px solid var(--amber);
+  }
+
+  .facts dt {
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .facts dd {
+    font-size: clamp(1.8rem, 1.3rem + 1.6vw, 2.6rem);
+    font-weight: 700;
+    font-stretch: 80%;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .case-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 0.6rem;
+  }
+
+  .case-shot {
+    margin-top: clamp(3rem, 6vw, 5rem);
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.5);
+  }
+
+  .case-block {
+    margin-top: clamp(4rem, 8vw, 7rem);
+    display: grid;
+    gap: 1.2rem;
+  }
+
+  .result {
+    font-size: clamp(1.6rem, 1.2rem + 1.8vw, 2.8rem);
+    font-weight: 700;
+    font-stretch: 85%;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    max-width: 30ch;
+    text-wrap: balance;
+  }
+
+  /* ---- Tabla contra los baselines ---- */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  .cmp {
+    width: 100%;
+    min-width: 34rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .cmp caption {
+    caption-side: bottom;
+    text-align: left;
+    padding-top: 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .cmp th,
+  .cmp td {
+    padding: 1rem;
+    text-align: left;
+    border-top: 1px solid var(--line);
+  }
+
+  .cmp thead th {
+    border-top: 0;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .cmp tbody th {
+    font-weight: 500;
+  }
+
+  .cmp td {
+    width: 18%;
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+  }
+
+  .num {
+    display: block;
+  }
+
+  .bar {
+    display: block;
+    height: 0.3rem;
+    margin-top: 0.5rem;
+    width: calc(var(--v) * 100%);
+    border-radius: 999px;
+    background: rgba(238, 241, 232, 0.22);
+  }
+
+  .is-best {
+    background: rgba(243, 166, 64, 0.1);
+  }
+
+  .is-best th {
+    color: var(--amber);
+  }
+
+  .is-best .bar {
+    background: var(--amber);
+  }
+
+  /* ---- Cómo está hecho: tareas encadenadas ---- */
+  .steps {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .steps li {
+    position: relative;
+    display: grid;
+    gap: 0.5rem;
+    align-content: start;
+    padding: 1.4rem 1.4rem 1.6rem;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: var(--bg-2);
+  }
+
+  .step-n {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--amber);
+  }
+
+  .steps h3 {
+    font-size: 1.35rem;
+    font-weight: 700;
+    font-stretch: 88%;
+    letter-spacing: -0.01em;
+  }
+
+  .steps p {
+    color: var(--ink-2);
+    font-size: 0.98rem;
+  }
+
+  .case-two {
+    gap: 2.5rem;
+  }
+
+  .honest {
+    margin-top: 1rem;
+    font-size: clamp(1.1rem, 1rem + 0.5vw, 1.4rem);
+    line-height: 1.5;
+    max-width: 52ch;
+  }
+
+  .limits {
+    display: grid;
+    gap: 0.8rem;
+    margin-top: 1rem;
+  }
+
+  .limits li {
+    padding-left: 1.1em;
+    text-indent: -1.1em;
+    color: var(--ink-2);
+  }
+
+  .limits li::before {
+    content: "→ ";
+    color: var(--amber);
+  }
+
+  .case-end {
+    grid-template-columns: 1fr;
+    align-items: end;
+    gap: 2rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .case-end .chips {
+    margin-top: 1rem;
+  }
+
+  .case-foot {
+    padding: 0 var(--gutter) 2rem;
+  }
+
+  @media (min-width: 720px) {
+    .facts {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1080px) {
+    /* Título a la izquierda, captura real a la derecha, inclinada como una ficha sobre la mesa. */
+    .case-top {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 3.5rem;
+      align-items: center;
+    }
+    h1 {
+      font-size: clamp(3rem, 1rem + 4vw, 5.4rem);
+    }
+    .case-shot {
+      margin-top: 0;
+      rotate: 1.5deg;
+      transition: rotate 0.6s var(--ease);
+    }
+    .case-shot:hover {
+      rotate: 0deg;
+    }
+    .facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .steps {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    /* Flechas entre tareas, como en un DAG. */
+    .steps li:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      top: 50%;
+      right: -0.85rem;
+      translate: 0 -50%;
+      z-index: 1;
+      color: var(--amber);
+      font-family: var(--font-mono);
+    }
+    .case-two {
+      grid-template-columns: 3fr 2fr;
+    }
+    .case-end {
+      grid-template-columns: 1fr auto;
+    }
+  }
+</style>

@@ -1,0 +1,349 @@
+/* Estilos compartidos del sitio "Refinería de datos": tokens, base, menú, botones.
+   Los usan la home (con la planta 3D) y las páginas internas (caso, 404). */
+:root {
+  --bg: #0d1317;
+  --bg-2: #111a20;
+  --ink: #eef1e8;
+  --ink-2: #cfd8dd;
+  --muted: #a3b0b9;
+  --amber: #f3a640;
+  --amber-ink: #1a1206;
+  --line: rgba(238, 241, 232, 0.14);
+  --panel: rgba(13, 19, 23, 0.74);
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --gutter: clamp(1rem, 4vw, 3.5rem);
+  --top-h: 3.6rem;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  scroll-padding-top: calc(var(--top-h) + 1rem);
+}
+
+body {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: clamp(1rem, 0.95rem + 0.22vw, 1.15rem);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+a {
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+:focus-visible {
+  outline: 2px solid var(--amber);
+  outline-offset: 3px;
+}
+
+::selection {
+  background: var(--amber);
+  color: var(--amber-ink);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: fixed;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 100;
+  translate: 0 -200%;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--amber-ink);
+}
+
+.skip:focus-visible {
+  translate: 0 0;
+}
+
+/* ---- Tipografía compartida ---- */
+.kicker,
+.station {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.station {
+  color: var(--amber);
+}
+
+.hl {
+  color: var(--amber);
+}
+
+.lead {
+  max-width: 34ch;
+  font-size: clamp(1.1rem, 1rem + 0.5vw, 1.45rem);
+  line-height: 1.4;
+}
+
+.section-title {
+  font-size: clamp(2.4rem, 1.6rem + 3.4vw, 4.6rem);
+  font-weight: 700;
+  font-stretch: 80%;
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  max-width: 16ch;
+  text-wrap: balance;
+}
+
+.wrap {
+  max-width: 72rem;
+  margin-inline: auto;
+}
+
+/* ---- Menú superior ---- */
+.top {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+  min-height: var(--top-h);
+  padding: 0.6rem clamp(1rem, 3vw, 2.5rem);
+  background: rgba(13, 19, 23, 0.72);
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border-bottom: 1px solid rgba(238, 241, 232, 0.06);
+}
+
+.brand {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.brand span {
+  color: var(--amber);
+  font-weight: 400;
+}
+
+.top nav {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.top nav a,
+.langs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 0.85rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  color: var(--muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    color 0.2s var(--ease),
+    background-color 0.2s var(--ease);
+}
+
+.top nav a:hover,
+.top nav a[aria-current] {
+  color: var(--ink);
+  background: rgba(238, 241, 232, 0.08);
+}
+
+.top-end {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.langs {
+  display: flex;
+  font-family: var(--font-mono);
+}
+
+.langs a {
+  padding: 0 0.6rem;
+  font-size: 0.78rem;
+}
+
+.langs a[aria-current] {
+  color: var(--ink);
+  text-decoration: underline;
+}
+
+.power {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.power span {
+  color: var(--amber);
+}
+
+/* Móvil: la navegación pasa a una segunda fila deslizable, nunca desaparece. */
+@media (max-width: 899px) {
+  :root {
+    --top-h: 6.2rem;
+  }
+
+  .top {
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-bottom: 0.2rem;
+    background: rgba(13, 19, 23, 0.94);
+  }
+
+  .top nav {
+    order: 3;
+    flex: 1 0 100%;
+    margin-inline: calc(-1 * clamp(1rem, 3vw, 2.5rem));
+    padding-inline: clamp(1rem, 3vw, 2.5rem);
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+
+  .top nav::-webkit-scrollbar {
+    display: none;
+  }
+
+  .top nav a {
+    scroll-snap-align: start;
+    padding: 0 0.7rem;
+    font-size: 0.86rem;
+  }
+
+  .power {
+    display: none;
+  }
+}
+
+/* ---- Botones y enlaces ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  border: 1px solid var(--amber);
+  border-radius: 999px;
+  background: var(--amber);
+  color: var(--amber-ink);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    transform 0.2s var(--ease),
+    background-color 0.2s var(--ease),
+    color 0.2s var(--ease);
+}
+
+.btn:hover {
+  background: #ffbd63;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.btn--ghost:hover {
+  background: rgba(238, 241, 232, 0.08);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 0.25em;
+}
+
+.link:hover {
+  color: var(--ink);
+  text-decoration-color: currentColor;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.chips li {
+  padding: 0.25rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--ink);
+}
+
+/* ---- Pie ---- */
+.foot {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .top nav a {
+    transition: none;
+  }
+}

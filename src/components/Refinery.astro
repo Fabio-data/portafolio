@@ -1,0 +1,723 @@
+---
+// Home "Refinería de datos": la planta 3D enmarca el recorrido y luego da paso a lo que
+// un reclutador viene a buscar: perfil, experiencia, proyectos y contacto.
+import { Picture } from "astro:assets";
+import Dark from "../layouts/Dark.astro";
+import photo from "../assets/fabio.jpg";
+import appShot from "../assets/proyecto-app.png";
+import { caseModel, education, experience, results, sections, site, stack, tour, ui, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = ui[lang];
+const ids = sections[lang].ids;
+const L = {
+  es: {
+    kicker: "Fabio Andrés Marulanda, ingeniero de datos",
+    heroA: "Datos que",
+    heroB: "fluyen",
+    lead: "Construyo la planta por la que pasan los datos de una empresa, de la fuente al tablero.",
+    tourCta: "Recorrer la planta",
+    control: "Sala de control",
+    tools: "Herramientas",
+    projectsTitle: "Proyectos",
+    projectsLead: "De punta a punta y con el código abierto: datos, entrenamiento reproducible, pruebas y app desplegada.",
+    appAlt: "App del modelo de desistimiento: formulario con los datos del cliente y un resultado de 21,7 % de probabilidad, riesgo bajo.",
+    education: "Formación",
+  },
+  en: {
+    kicker: "Fabio Andrés Marulanda, data engineer",
+    heroA: "Data that",
+    heroB: "flows",
+    lead: "I build the plant a company's data flows through, from source to dashboard.",
+    tourCta: "Tour the plant",
+    control: "Control room",
+    tools: "Tools",
+    projectsTitle: "Projects",
+    projectsLead: "End to end and open source: data, reproducible training, tests and a deployed app.",
+    appAlt: "The drop-off model app: a customer data form and a result of 21.7% probability, low risk.",
+    education: "Education",
+  },
+}[lang];
+
+const nf = new Intl.NumberFormat(lang === "es" ? "es-CO" : "en-US");
+const metricBy = Object.fromEntries(results.filter((r) => r.where !== "GitHub").map((r) => [r.where, r]));
+const period = (s: string) => s.replace(" — ", " → ");
+const tools = stack.flatMap((s) => s.items);
+const pageTitle = t.title.replace(" — ", " · ");
+---
+
+<Dark lang={lang} title={pageTitle} description={t.description} paths={{ es: "/es/", en: "/en/" }} home bodyClass="is-home">
+  <Fragment slot="before">
+    <canvas class="world" data-refinery aria-hidden="true"></canvas>
+    <div class="tags" data-tags aria-hidden="true"></div>
+  </Fragment>
+
+  <!-- Portada -->
+  <section id="inicio" class="hero" data-view="overview" data-nav-id="">
+    <div class="hero-copy">
+      <p class="kicker">{L.kicker}</p>
+      <h1>{L.heroA} <span class="hl">{L.heroB}</span>.</h1>
+      <p class="lead">{L.lead}</p>
+      <a class="btn" href={`#${ids[0]}`}>{L.tourCta}</a>
+    </div>
+  </section>
+
+  <!-- Qué hago: recorrido por la planta -->
+  <div id={ids[0]}>
+    {
+      tour.map((c) => (
+        <section class="chapter" data-view={c.id} data-nav-id={ids[0]} aria-labelledby={`${c.id}-title`}>
+          <div class="panel">
+            <p class="station">{c.station[lang]}</p>
+            <h2 id={`${c.id}-title`}>{c.title[lang]}</h2>
+            <p>{c.text[lang]}</p>
+          </div>
+        </section>
+      ))
+    }
+  </div>
+
+  <!-- Perfil: la cámara llega a la sala de control -->
+  <section id={ids[1]} class="chapter" data-view="serve" data-nav-id={ids[1]} aria-labelledby="profile-title">
+    <div class="panel panel--wide">
+      <div class="profile-head">
+        <Picture src={photo} formats={["avif", "webp"]} widths={[160, 320]} sizes="7rem" alt={t.photoAlt} class="avatar" />
+        <div>
+          <p class="station">{L.control}</p>
+          <h2 id="profile-title">{t.profileTitle}</h2>
+        </div>
+      </div>
+      {t.profile.map((p) => <p>{p}</p>)}
+      <div class="tools">
+        <p class="station">{L.tools}</p>
+        <ul class="chips">{tools.map((x) => <li>{x}</li>)}</ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Experiencia -->
+  <section id={ids[2]} class="solid" data-solid data-nav-id={ids[2]} aria-labelledby="xp-title">
+    <div class="wrap">
+      <h2 id="xp-title" class="section-title">{t.experienceTitle}</h2>
+      <ol class="xp">
+        {
+          experience.map((e) => {
+            const m = metricBy[e.company];
+            return (
+              <li class="xp-item" data-reveal>
+                <span class="xp-node" aria-hidden="true" />
+                <p class="xp-when">{period(e.period[lang])}</p>
+                <div class="xp-body">
+                  <h3>{e.company}</h3>
+                  <p class="xp-role">{e.role[lang]}</p>
+                  <ul class="xp-points">
+                    {e.points[lang].map((p) => (
+                      <li>{p}</li>
+                    ))}
+                  </ul>
+                </div>
+                {m && (
+                  <p class="xp-metric">
+                    <strong>
+                      {nf.format(m.value)}
+                      {m.suffix}
+                    </strong>
+                    <span>{m.label[lang]}</span>
+                  </p>
+                )}
+              </li>
+            );
+          })
+        }
+      </ol>
+      <div class="edu" data-reveal>
+        <h3 class="station">{L.education}</h3>
+        <ul>
+          {
+            education.map((e) => (
+              <li>
+                <strong>{e.title[lang]}</strong>
+                <span>{[e.place, e.when[lang]].filter(Boolean).join(", ")}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Proyectos -->
+  <section id={ids[3]} class="solid solid--alt" data-solid data-nav-id={ids[3]} aria-labelledby="projects-title">
+    <div class="wrap">
+      <h2 id="projects-title" class="section-title">{L.projectsTitle}</h2>
+      <p class="section-lead">{L.projectsLead}</p>
+      <article class="project" data-reveal>
+        <a class="project-shot" href={caseModel.path[lang]} tabindex="-1" aria-hidden="true">
+          <Picture src={appShot} formats={["avif", "webp"]} widths={[720, 1440]} sizes="(min-width: 1080px) 55vw, 100vw" alt="" />
+        </a>
+        <div class="project-body">
+          <h3><a href={caseModel.path[lang]}>{caseModel.title[lang]}</a></h3>
+          <p>{caseModel.summary[lang]}</p>
+          <p class="project-result"><strong>7/10</strong> {results[3].label[lang]}</p>
+          <ul class="chips">{caseModel.stack.map((s) => <li>{s}</li>)}</ul>
+          <div class="project-links">
+            <a class="btn" href={caseModel.path[lang]}>{t.caseCta}</a>
+            {
+              caseModel.links.map((l) => (
+                <a class="link" href={l.href} target="_blank" rel="noopener">
+                  {l.label[lang]} ↗
+                </a>
+              ))
+            }
+          </div>
+        </div>
+        <p class="sr-only">{L.appAlt}</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- Contacto: la cámara vuelve a la planta completa -->
+  <section id={ids[4]} class="contact" data-view="overview" data-nav-id={ids[4]} aria-labelledby="contact-title">
+    <div class="contact-copy">
+      <h2 id="contact-title">{t.contactTitle}</h2>
+      <p class="lead">{t.contactLead}</p>
+      <div class="contact-actions">
+        <a class="btn" href={`mailto:${site.email}`}>{site.email}</a>
+        <button type="button" class="btn btn--ghost" data-copy={site.email} data-copied={t.copied}>{t.copy}</button>
+        <a class="link" href={site.github} target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+      <p class="sr-only" role="status" data-copy-status></p>
+    </div>
+    <footer class="foot">© {new Date().getFullYear()} {site.fullName}</footer>
+  </section>
+</Dark>
+
+<script>
+  import "../scripts/refinery/main";
+</script>
+
+<style is:global>
+  /* ---- Mundo 3D fijo detrás del contenido ---- */
+  .world {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    display: block;
+    opacity: 0;
+    transition: opacity 0.9s var(--ease);
+  }
+
+  .world.is-ready {
+    opacity: 1;
+  }
+
+  .tags {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .tag {
+    position: absolute;
+    left: 0;
+    top: 0;
+    translate: -50% -100%;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid rgba(243, 166, 64, 0.35);
+    border-radius: 999px;
+    background: rgba(13, 19, 23, 0.8);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    white-space: nowrap;
+    opacity: 0;
+    transition:
+      opacity 0.5s var(--ease),
+      background-color 0.2s var(--ease),
+      color 0.2s var(--ease);
+  }
+
+  .plant-on .tag {
+    opacity: 1;
+  }
+
+  .tags.is-hidden .tag {
+    opacity: 0;
+  }
+
+  .tag.is-hot {
+    background: var(--amber);
+    color: var(--amber-ink);
+  }
+
+  body.is-picking {
+    cursor: pointer;
+  }
+
+  /* El contenido flota sobre la escena: solo sus piezas reciben el puntero. */
+  .is-home main {
+    position: relative;
+    z-index: 2;
+    pointer-events: none;
+  }
+
+  .is-home main a,
+  .is-home main button,
+  .panel,
+  .hero-copy,
+  .solid,
+  .contact-copy {
+    pointer-events: auto;
+  }
+
+  /* ---- Portada ---- */
+  .hero {
+    min-height: 100dvh;
+    display: flex;
+    align-items: flex-end;
+    padding: calc(var(--top-h) + 2rem) var(--gutter) clamp(2rem, 6vh, 4rem);
+    background: linear-gradient(to top, rgba(13, 19, 23, 0.88) 0%, rgba(13, 19, 23, 0) 45%);
+  }
+
+  .hero-copy {
+    max-width: 44rem;
+    display: grid;
+    gap: 1.1rem;
+    justify-items: start;
+  }
+
+  .hero h1 {
+    font-size: clamp(3rem, 1.4rem + 7vw, 8rem);
+    font-weight: 700;
+    font-stretch: 78%;
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+
+  /* ---- Capítulos con panel de vidrio ---- */
+  .chapter {
+    min-height: 110dvh;
+    display: flex;
+    align-items: center;
+    padding: calc(var(--top-h) + 2rem) var(--gutter) 4rem;
+  }
+
+  .panel {
+    width: min(100%, 26rem);
+    display: grid;
+    gap: 0.9rem;
+    justify-items: start;
+    padding: 1.6rem 1.7rem 1.8rem;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: var(--panel);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.06),
+      0 24px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  .panel h2 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3.1rem);
+    font-weight: 700;
+    font-stretch: 82%;
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+  }
+
+  .panel p:not(.station) {
+    color: var(--ink-2);
+  }
+
+  .panel--wide {
+    width: min(100%, 36rem);
+  }
+
+  .panel--wide h2 {
+    font-size: clamp(1.8rem, 1.4rem + 1.4vw, 2.5rem);
+  }
+
+  .profile-head {
+    display: grid;
+    grid-template-columns: 6.5rem 1fr;
+    gap: 1.1rem;
+    align-items: center;
+  }
+
+  .avatar,
+  .avatar img {
+    width: 6.5rem;
+    height: 6.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .avatar {
+    box-shadow:
+      0 0 0 3px var(--bg),
+      0 0 0 5px var(--amber);
+  }
+
+  .tools {
+    display: grid;
+    gap: 0.6rem;
+    margin-top: 0.4rem;
+  }
+
+  /* ---- Secciones sólidas (tapan la escena) ---- */
+  .solid {
+    position: relative;
+    padding: clamp(5rem, 10vw, 9rem) var(--gutter);
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+
+  .solid--alt {
+    background: var(--bg-2);
+  }
+
+  .section-lead {
+    margin-top: 1rem;
+    max-width: 52ch;
+    color: var(--muted);
+  }
+
+  /* Experiencia: línea de tiempo como un pipeline vertical. */
+  .xp {
+    position: relative;
+    display: grid;
+    gap: 3rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+  }
+
+  .xp::before {
+    content: "";
+    position: absolute;
+    top: 0.4rem;
+    bottom: 0.4rem;
+    left: 0.45rem;
+    width: 2px;
+    background: linear-gradient(var(--amber), rgba(243, 166, 64, 0.1));
+  }
+
+  .xp-item {
+    position: relative;
+    display: grid;
+    gap: 0.4rem 2.5rem;
+    padding-left: 2.6rem;
+  }
+
+  .xp-node {
+    position: absolute;
+    left: 0;
+    top: 0.35rem;
+    width: 0.95rem;
+    height: 0.95rem;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 2px solid var(--amber);
+    transition:
+      background-color 0.5s var(--ease),
+      box-shadow 0.5s var(--ease);
+  }
+
+  .xp-item.is-in .xp-node {
+    background: var(--amber);
+    box-shadow: 0 0 18px rgba(243, 166, 64, 0.55);
+  }
+
+  .xp-when {
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--amber);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xp-body h3 {
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.2rem);
+    font-weight: 700;
+    font-stretch: 85%;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .xp-role {
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+
+  .xp-points {
+    display: grid;
+    gap: 0.45rem;
+    margin-top: 1rem;
+    max-width: 60ch;
+    color: var(--ink-2);
+  }
+
+  .xp-points li {
+    padding-left: 1.1em;
+    text-indent: -1.1em;
+    text-wrap: pretty;
+  }
+
+  .xp-points li::before {
+    content: "→ ";
+    color: var(--amber);
+  }
+
+  .xp-metric {
+    display: grid;
+    gap: 0.2rem;
+    align-content: start;
+  }
+
+  .xp-metric strong {
+    font-size: clamp(2.6rem, 1.8rem + 3vw, 4.4rem);
+    font-weight: 700;
+    font-stretch: 78%;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    color: var(--amber);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xp-metric span {
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .edu {
+    display: grid;
+    gap: 1rem;
+    margin-top: clamp(3rem, 6vw, 5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .edu ul {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .edu li {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .edu span {
+    color: var(--muted);
+    font-size: 0.92rem;
+  }
+
+  /* Proyectos: captura real de la app + resumen. */
+  .project {
+    display: grid;
+    gap: 2rem;
+    margin-top: clamp(2.5rem, 5vw, 4rem);
+    align-items: center;
+  }
+
+  .project-shot {
+    display: block;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+    transition:
+      transform 0.5s var(--ease),
+      box-shadow 0.5s var(--ease);
+  }
+
+  .project-shot:hover {
+    transform: translateY(-4px) rotate(-0.4deg);
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.55);
+  }
+
+  .project-body {
+    display: grid;
+    gap: 1rem;
+    justify-items: start;
+  }
+
+  .project-body h3 {
+    font-size: clamp(1.8rem, 1.4rem + 1.6vw, 2.8rem);
+    font-weight: 700;
+    font-stretch: 82%;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  .project-body h3 a {
+    text-decoration: none;
+  }
+
+  .project-body h3 a:hover {
+    color: var(--amber);
+  }
+
+  .project-body > p {
+    color: var(--ink-2);
+    max-width: 46ch;
+  }
+
+  .project-result {
+    display: flex;
+    align-items: baseline;
+    gap: 0.7rem;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+
+  .project-result strong {
+    font-family: var(--font-sans);
+    font-size: 2.6rem;
+    font-stretch: 78%;
+    color: var(--amber);
+    letter-spacing: -0.03em;
+  }
+
+  .project-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 1.2rem;
+    margin-top: 0.4rem;
+  }
+
+  /* Contacto: la planta vuelve a verse completa. */
+  .contact {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 3rem;
+    padding: 8rem var(--gutter) 2rem;
+    background: linear-gradient(to top, rgba(13, 19, 23, 0.94) 0%, rgba(13, 19, 23, 0) 60%);
+  }
+
+  .contact-copy {
+    display: grid;
+    gap: 1.2rem;
+    justify-items: start;
+    max-width: 48rem;
+  }
+
+  .contact h2 {
+    font-size: clamp(2.6rem, 1.4rem + 5vw, 6rem);
+    font-weight: 700;
+    font-stretch: 78%;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+
+  .contact-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.8rem 1.2rem;
+  }
+
+  /* ---- Escritorio ---- */
+  @media (min-width: 900px) {
+    .xp-item {
+      grid-template-columns: 11rem 1fr 15rem;
+      align-items: start;
+    }
+    .xp-metric {
+      text-align: right;
+    }
+    .edu {
+      grid-template-columns: 11rem 1fr;
+      padding-left: 2.6rem;
+    }
+    .edu ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 2.5rem;
+    }
+  }
+
+  @media (min-width: 1080px) {
+    .project {
+      grid-template-columns: 1.25fr 1fr;
+      gap: 3.5rem;
+    }
+  }
+
+  /* ---- Móvil: la planta arriba, el texto abajo ---- */
+  @media (max-width: 899px) {
+    .tag {
+      padding: 0.2rem 0.45rem;
+      font-size: 0.62rem;
+    }
+
+    .hero {
+      background: linear-gradient(to top, rgba(13, 19, 23, 0.95) 0%, rgba(13, 19, 23, 0.6) 40%, rgba(13, 19, 23, 0) 62%);
+    }
+
+    .chapter {
+      min-height: 100dvh;
+      align-items: flex-end;
+      padding-bottom: 1.5rem;
+    }
+
+    .panel,
+    .panel--wide {
+      width: 100%;
+      padding: 1.3rem 1.3rem 1.4rem;
+    }
+
+    .profile-head {
+      grid-template-columns: 4.5rem 1fr;
+      gap: 0.9rem;
+    }
+
+    .avatar,
+    .avatar img {
+      width: 4.5rem;
+      height: 4.5rem;
+    }
+
+    .xp {
+      gap: 2.5rem;
+    }
+
+    .xp-item {
+      padding-left: 2rem;
+    }
+
+    .xp-metric {
+      margin-top: 0.6rem;
+      grid-auto-flow: column;
+      justify-content: start;
+      align-items: baseline;
+      gap: 0.6rem;
+    }
+
+    .xp-metric strong {
+      font-size: 2.4rem;
+    }
+
+    .contact {
+      padding-top: 6rem;
+    }
+
+    .contact-actions .btn {
+      width: 100%;
+    }
+  }
+
+  @media (prefers-reduced-transparency: reduce) {
+    .panel {
+      background: #121a20;
+      backdrop-filter: none;
+    }
+  }
+</style>
