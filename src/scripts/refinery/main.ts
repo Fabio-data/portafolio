@@ -97,11 +97,15 @@ async function initPlant() {
   resize();
   window.addEventListener("resize", resize);
 
-  // Etiquetas que siguen a cada máquina.
+  // Etiquetas que siguen a cada máquina, traducidas al idioma de la página.
+  let dict: Record<string, string> = {};
+  try {
+    dict = JSON.parse(canvas.dataset.labels ?? "{}");
+  } catch {}
   const tags = plant.labels.map((l) => {
     const el = document.createElement("span");
     el.className = "tag";
-    el.textContent = l.text;
+    el.textContent = dict[l.text] ?? l.text;
     if (l.station) el.dataset.station = l.station;
     tagLayer?.append(el);
     return el;
