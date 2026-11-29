@@ -5,7 +5,7 @@ import { Picture } from "astro:assets";
 import Dark from "../layouts/Dark.astro";
 import photo from "../assets/fabio.jpg";
 import appShot from "../assets/proyecto-app.png";
-import { caseModel, education, experience, results, sections, site, stack, tour, ui, type Lang } from "../i18n";
+import { caseModel, education, experience, metrics, sections, site, stack, tour, ui, type Lang } from "../i18n";
 
 interface Props {
   lang: Lang;
@@ -20,10 +20,11 @@ const L = {
     heroB: "fluyen",
     lead: "Construyo la planta por la que pasan los datos de una empresa, de la fuente al tablero.",
     tourCta: "Recorrer la planta",
+    xpCta: "Ver mi experiencia",
     control: "Sala de control",
     tools: "Herramientas",
     projectsTitle: "Proyectos",
-    projectsLead: "De punta a punta y con el código abierto: datos, entrenamiento reproducible, pruebas y app desplegada.",
+    projectsLead: "Hecho de principio a fin y con el código abierto: datos, entrenamiento, pruebas y app en línea.",
     appAlt: "App del modelo de desistimiento: formulario con los datos del cliente y un resultado de 21,7 % de probabilidad, riesgo bajo.",
     education: "Formación",
   },
@@ -33,10 +34,11 @@ const L = {
     heroB: "flows",
     lead: "I build the plant a company's data flows through, from source to dashboard.",
     tourCta: "Tour the plant",
+    xpCta: "See my experience",
     control: "Control room",
     tools: "Tools",
     projectsTitle: "Projects",
-    projectsLead: "End to end and open source: data, reproducible training, tests and a deployed app.",
+    projectsLead: "Built end to end and open source: data, training, tests and a live app.",
     appAlt: "The drop-off model app: a customer data form and a result of 21.7% probability, low risk.",
     education: "Education",
   },
@@ -56,7 +58,6 @@ const sceneLabels: Record<Lang, Record<string, string>> = {
 };
 
 const nf = new Intl.NumberFormat(lang === "es" ? "es-CO" : "en-US");
-const metricBy = Object.fromEntries(results.filter((r) => r.where !== "GitHub").map((r) => [r.where, r]));
 const period = (s: string) => s.replace(" — ", " → ");
 const tools = stack.flatMap((s) => s.items);
 const pageTitle = t.title.replace(" — ", " · ");
@@ -74,7 +75,10 @@ const pageTitle = t.title.replace(" — ", " · ");
       <p class="kicker">{L.kicker}</p>
       <h1>{L.heroA} <span class="hl">{L.heroB}</span>.</h1>
       <p class="lead">{L.lead}</p>
-      <a class="btn" href={`#${ids[0]}`}>{L.tourCta}</a>
+      <div class="contact-actions">
+        <a class="btn" href={`#${ids[0]}`}>{L.tourCta}</a>
+        <a class="btn btn--ghost" href={`#${ids[2]}`}>{L.xpCta}</a>
+      </div>
     </div>
   </section>
 
@@ -118,7 +122,7 @@ const pageTitle = t.title.replace(" — ", " · ");
       <ol class="xp">
         {
           experience.map((e) => {
-            const m = metricBy[e.company];
+            const m = metrics[e.company];
             return (
               <li class="xp-item" data-reveal>
                 <span class="xp-node" aria-hidden="true" />
@@ -174,7 +178,7 @@ const pageTitle = t.title.replace(" — ", " · ");
         <div class="project-body">
           <h3><a href={caseModel.path[lang]}>{caseModel.title[lang]}</a></h3>
           <p>{caseModel.summary[lang]}</p>
-          <p class="project-result"><strong>7/10</strong> {results[3].label[lang]}</p>
+          <p class="project-result"><strong>{caseModel.headline.value}</strong> {caseModel.headline.label[lang]}</p>
           <ul class="chips">{caseModel.stack.map((s) => <li>{s}</li>)}</ul>
           <div class="project-links">
             <a class="btn" href={caseModel.path[lang]}>{t.caseCta}</a>
@@ -262,6 +266,13 @@ const pageTitle = t.title.replace(" — ", " · ");
     opacity: 0;
   }
 
+  /* Móvil: las cinco fuentes se enciman en la vista general; solo se rotulan en su capítulo. */
+  @media (max-width: 899px) {
+    .tags:not([data-view="extract"]) .tag[data-station="extract"] {
+      opacity: 0;
+    }
+  }
+
   .tag.is-hot {
     background: var(--amber);
     color: var(--amber-ink);
@@ -313,7 +324,7 @@ const pageTitle = t.title.replace(" — ", " · ");
 
   /* ---- Capítulos con panel de vidrio ---- */
   .chapter {
-    min-height: 110dvh;
+    min-height: 85dvh;
     display: flex;
     align-items: center;
     padding: calc(var(--top-h) + 2rem) var(--gutter) 4rem;
@@ -676,7 +687,7 @@ const pageTitle = t.title.replace(" — ", " · ");
     }
 
     .chapter {
-      min-height: 100dvh;
+      min-height: 85dvh;
       align-items: flex-end;
       padding-bottom: 1.5rem;
     }

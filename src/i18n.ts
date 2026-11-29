@@ -1,5 +1,4 @@
 // Todo el contenido del sitio vive aquí, en español e inglés.
-// Concepto: el sitio es un pipeline. Cada sección es una tarea del DAG.
 
 export const langs = ["es", "en"] as const;
 export type Lang = (typeof langs)[number];
@@ -10,79 +9,7 @@ export const site = {
   fullName: "Fabio Andrés Marulanda",
   email: "fabioandres226481@gmail.com",
   github: "https://github.com/Fabio-data",
-  coords: "6.2442° N · 75.5812° W",
-  timeZone: "America/Bogota",
 };
-
-/* ---------- Tareas del pipeline (= secciones y navegación) ---------- */
-
-export type Stage = "extract" | "transform" | "validate" | "load" | "serve";
-
-export const stages: { id: Stage; anchor: T; label: T }[] = [
-  { id: "extract", anchor: { es: "inicio", en: "start" }, label: { es: "Inicio", en: "Start" } },
-  { id: "transform", anchor: { es: "perfil", en: "profile" }, label: { es: "Perfil", en: "Profile" } },
-  { id: "validate", anchor: { es: "trayectoria", en: "experience" }, label: { es: "Trayectoria", en: "Experience" } },
-  { id: "load", anchor: { es: "resultados", en: "results" }, label: { es: "Resultados", en: "Results" } },
-  { id: "serve", anchor: { es: "contacto", en: "contact" }, label: { es: "Contacto", en: "Contact" } },
-];
-
-export const anchorOf = (lang: Lang, id: Stage) => stages.find((s) => s.id === id)!.anchor[lang];
-
-/* ---------- Momento firma: tres duplicados sucios → un registro ---------- */
-
-export type FieldKey = "name" | "role" | "city" | "since";
-
-export const recordFields: { key: FieldKey; label: T; rule: T }[] = [
-  {
-    key: "name",
-    label: { es: "nombre", en: "name" },
-    rule: { es: "trim · title_case · ordenar(nombre, apellido)", en: "trim · title_case · order(first, last)" },
-  },
-  {
-    key: "role",
-    label: { es: "rol", en: "role" },
-    rule: { es: "coalesce · map(catálogo_roles)", en: "coalesce · map(role_catalog)" },
-  },
-  {
-    key: "city",
-    label: { es: "ciudad", en: "city" },
-    rule: { es: "normalizar_tildes · iso_país", en: "normalize_accents · iso_country" },
-  },
-  {
-    key: "since",
-    label: { es: "desde", en: "since" },
-    rule: { es: "parse_date · to_iso(YYYY-MM)", en: "parse_date · to_iso(YYYY-MM)" },
-  },
-];
-
-export const golden: Record<Lang, Record<FieldKey, string>> = {
-  es: { name: "Fabio Andrés Marulanda", role: "Ingeniero de datos", city: "Medellín, CO", since: "2021-02" },
-  en: { name: "Fabio Andrés Marulanda", role: "Data engineer", city: "Medellín, CO", since: "2021-02" },
-};
-
-export const rawRows: { source: T; values: Record<Lang, Record<FieldKey, string>> }[] = [
-  {
-    source: { es: "export_crm.csv", en: "crm_export.csv" },
-    values: {
-      es: { name: '"  fabio marulanda"', role: "analista datos", city: "MEDELLIN", since: "2021/02" },
-      en: { name: '"  fabio marulanda"', role: "data analyst", city: "MEDELLIN", since: "2021/02" },
-    },
-  },
-  {
-    source: { es: "hoja_vieja.xlsx", en: "old_sheet.xlsx" },
-    values: {
-      es: { name: "FABIO A. MARULANDA", role: "NULL", city: "medellín, co ", since: "feb-21" },
-      en: { name: "FABIO A. MARULANDA", role: "NULL", city: "medellín, co ", since: "feb-21" },
-    },
-  },
-  {
-    source: { es: "api/v1/personas", en: "api/v1/people" },
-    values: {
-      es: { name: "Marulanda, Fabio Andrés", role: "ing. datos / automatiz.", city: "Medellin-ANT", since: "01-02-2021" },
-      en: { name: "Marulanda, Fabio Andrés", role: "data eng. / automat.", city: "Medellin-ANT", since: "01-02-2021" },
-    },
-  },
-];
 
 /* ---------- Navegación del sitio (secciones de la home) ---------- */
 
@@ -111,8 +38,8 @@ export const tour: { id: "extract" | "transform" | "validate" | "load"; station:
     station: { es: "Extracción", en: "Extract" },
     title: { es: "Lo saco de donde esté.", en: "Wherever it lives, I get it." },
     text: {
-      es: "Bases de datos, APIs, archivos, aplicaciones, la nube o la web. Conecto cualquier fuente y hago que sus datos lleguen a tiempo.",
-      en: "Databases, APIs, files, apps, the cloud or the web. I connect any source and get its data in on time.",
+      es: "Bases de datos, APIs, archivos, aplicaciones o páginas web. Conecto la fuente y me encargo de que los datos lleguen a tiempo.",
+      en: "Databases, APIs, files, apps or websites. I connect the source and make sure the data arrives on time.",
     },
   },
   {
@@ -120,8 +47,8 @@ export const tour: { id: "extract" | "transform" | "validate" | "load"; station:
     station: { es: "Transformación", en: "Transform" },
     title: { es: "Ordeno el desorden.", en: "I turn mess into order." },
     text: {
-      es: "Pipelines orquestados que limpian, unifican y modelan los datos todos los días, sin trabajo manual.",
-      en: "Orchestrated pipelines that clean, unify and model data every day, with no manual work.",
+      es: "Procesos automáticos que limpian y unen los datos todos los días, sin que nadie tenga que hacerlo a mano.",
+      en: "Automated jobs that clean and join the data every day, so nobody has to do it by hand.",
     },
   },
   {
@@ -129,8 +56,8 @@ export const tour: { id: "extract" | "transform" | "validate" | "load"; station:
     station: { es: "Validación", en: "Validate" },
     title: { es: "Si no cuadra, no pasa.", en: "If it doesn't add up, it doesn't pass." },
     text: {
-      es: "Reglas de calidad, conciliaciones y alertas: cada dato se revisa antes de seguir su camino.",
-      en: "Quality rules, reconciliations and alerts: every record is checked before it moves on.",
+      es: "Cada dato se revisa antes de seguir. Si algo no cuadra, se detiene ahí y salta una alerta, antes de llegar a un informe.",
+      en: "Every record is checked before it moves on. If something doesn't add up, it stops there and raises an alert, before it reaches a report.",
     },
   },
   {
@@ -138,37 +65,13 @@ export const tour: { id: "extract" | "transform" | "validate" | "load"; station:
     station: { es: "Carga", en: "Load" },
     title: { es: "Listo para usarse.", en: "Ready to use." },
     text: {
-      es: "Modelos y almacenes de datos ordenados, documentados y con gobierno, listos para tableros y análisis.",
-      en: "Tidy, documented, governed data models and warehouses, ready for dashboards and analysis.",
+      es: "Todo queda ordenado y documentado en un solo lugar, listo para tableros y análisis.",
+      en: "Everything ends up tidy and documented in one place, ready for dashboards and analysis.",
     },
   },
 ];
 
-/* ---------- transform: perfil ---------- */
-
-export const fronts: { label: T; text: T }[] = [
-  {
-    label: { es: "Ingeniería de datos", en: "Data engineering" },
-    text: {
-      es: "Pipelines ETL orquestados que llevan los datos desde sus fuentes (SAP, APIs, archivos) hasta un modelo limpio, validado y listo para usarse.",
-      en: "Orchestrated ETL pipelines that move data from its sources (SAP, APIs, files) into a clean, validated model that is ready to use.",
-    },
-  },
-  {
-    label: { es: "Automatizaciones", en: "Automation" },
-    text: {
-      es: "Flujos que eliminan trabajo manual: integraciones entre sistemas, bots y procesos con n8n y Power Automate.",
-      en: "Workflows that remove manual work: system integrations, bots and processes built with n8n and Power Automate.",
-    },
-  },
-  {
-    label: { es: "Análisis y BI", en: "Analytics & BI" },
-    text: {
-      es: "Tableros y modelos sobre datos confiables, para que cada área decida con la misma versión de la verdad.",
-      en: "Dashboards and models built on trusted data, so every team decides from the same version of the truth.",
-    },
-  },
-];
+/* ---------- Perfil ---------- */
 
 export const stack: { label: T; items: string[] }[] = [
   { label: { es: "Ingeniería de datos", en: "Data engineering" }, items: ["Python", "SQL", "Airflow", "ETL", "APIs", "Web scraping"] },
@@ -177,7 +80,7 @@ export const stack: { label: T; items: string[] }[] = [
   { label: { es: "Análisis y BI", en: "Analytics & BI" }, items: ["Power BI", "Looker Studio", "Pandas", "scikit-learn", "LightGBM"] },
 ];
 
-/* ---------- validate: trayectoria ---------- */
+/* ---------- Experiencia ---------- */
 
 export const experience: { period: T; role: T; company: string; points: Record<Lang, string[]> }[] = [
   {
@@ -268,50 +171,13 @@ export const education: { title: T; place: string; when: T }[] = [
   },
 ];
 
-/* ---------- load: resultados ---------- */
+/* ---------- Cifra destacada de cada empresa (se muestra junto a su experiencia) ---------- */
 
-export const results: { value: number; suffix: string; label: T; text: T; where: string }[] = [
-  {
-    value: 160,
-    suffix: "+",
-    label: { es: "DAGs en Airflow", en: "Airflow DAGs" },
-    text: {
-      es: "Integran SAP, servidores externos, APIs y aplicaciones internas. Entre ellos, la conciliación contable automatizada.",
-      en: "They integrate SAP, external servers, APIs and internal apps, including the automated accounting reconciliation.",
-    },
-    where: "Conconcreto",
-  },
-  {
-    value: 1000,
-    suffix: "+",
-    label: { es: "informes de Power BI", en: "Power BI reports" },
-    text: {
-      es: "Administrados como responsable del área de datos, junto con su infraestructura y el gobierno de datos.",
-      en: "Managed as head of the data area, together with their infrastructure and data governance.",
-    },
-    where: "Sodexo",
-  },
-  {
-    value: 300,
-    suffix: "+",
-    label: { es: "páginas scrapeadas", en: "pages scraped" },
-    text: {
-      es: "De proveedores y competencia, con extracción recurrente y manejo de errores.",
-      en: "Supplier and competitor pages, with recurring extraction and error handling.",
-    },
-    where: "Saferite Solutions",
-  },
-  {
-    value: 7,
-    suffix: "/10",
-    label: { es: "desistimientos detectados", en: "drop-offs caught" },
-    text: {
-      es: "Modelo LightGBM calibrado, de código abierto, con pruebas y app desplegada.",
-      en: "Calibrated, open-source LightGBM model with tests and a deployed app.",
-    },
-    where: "GitHub",
-  },
-];
+export const metrics: Record<string, { value: number; suffix: string; label: T }> = {
+  Conconcreto: { value: 160, suffix: "+", label: { es: "DAGs en Airflow", en: "Airflow DAGs" } },
+  Sodexo: { value: 1000, suffix: "+", label: { es: "informes de Power BI", en: "Power BI reports" } },
+  "Saferite Solutions": { value: 300, suffix: "+", label: { es: "páginas scrapeadas", en: "pages scraped" } },
+};
 
 /* ---------- Caso: modelo de desistimiento ---------- */
 
@@ -322,6 +188,7 @@ export const caseModel = {
     es: "Predice qué clientes abandonarán su solicitud de crédito, para que el equipo comercial sepa a quién llamar antes de perderlo.",
     en: "Predicts which customers will abandon their credit application, so the sales team knows who to call before losing them.",
   } as T,
+  headline: { value: "7/10", label: { es: "desistimientos detectados", en: "drop-offs caught" } as T },
   result: {
     es: "Con un umbral de 0,30 detecta 7 de cada 10 clientes que desisten (recall 0,72), con una precisión de 0,49: de cada dos alertas, una es real.",
     en: "At a 0.30 threshold it catches 7 out of 10 customers who drop off (recall 0.72), with 0.49 precision: one in every two alerts is real.",
@@ -403,47 +270,19 @@ export const ui = {
     description:
       "Ingeniero de datos en Medellín: más de 160 DAGs en Airflow, automatizaciones con n8n y Power Automate, y análisis con Power BI. Datos que fluyen.",
     skip: "Saltar al contenido",
-    navLabel: "Etapas del sitio",
-    langLabel: "Idioma",
-    run: "ejecución",
-    runOk: "ejecución completa",
-    eyebrow: "Fabio Andrés Marulanda · Ingeniero de datos · Medellín",
-    heroTitle: "Datos que fluyen.",
-    lead: "Diseño pipelines, automatizo procesos y convierto datos dispersos en información confiable para decidir.",
-    ctaResults: "Ver resultados",
-    ctaContact: "Escríbeme",
-    query: "SELECT * FROM personas WHERE nombre ILIKE '%marulanda%';",
-    rows: "filas",
-    row: "fila",
-    errors: "errores",
-    source: "origen",
-    goldenLabel: "registro limpio",
-    hint: "Haz scroll para ejecutar transform",
-    dedupe: "deduplicar",
     profileTitle: "Empecé leyendo datos. Ahora los muevo.",
     profile: [
-      "Soy Fabio Andrés Marulanda, ingeniero de datos. Empecé en el análisis de datos, y por eso sé qué necesita el negocio de un tablero o de un modelo: esa pregunta guía cómo diseño cada pipeline.",
-      "Hoy trabajo en Conconcreto construyendo pipelines con Airflow sobre GCP y Microsoft Fabric, aplicaciones internas y automatizaciones. En paralelo curso Ingeniería en Ciencia de Datos.",
+      "Soy Fabio. Empecé analizando datos, así que sé lo que alguien necesita ver cuando abre un tablero. Por eso me importa tanto cómo llegan los datos hasta ahí.",
+      "Hoy trabajo en Conconcreto: construyo pipelines con Airflow sobre Google Cloud y Microsoft Fabric, aplicaciones internas y automatizaciones. También estudio Ingeniería en Ciencia de Datos.",
     ],
     photoAlt: "Fabio Marulanda, sentado en una mesa de madera al aire libre, con sombrero y gafas.",
-    frontsTitle: "Tres frentes, un objetivo",
-    stackTitle: "Herramientas",
-    experienceTitle: "De las prácticas a 160 DAGs.",
-    validated: "validado",
-    validating: "validando",
-    prAuc: "PR-AUC en test",
-    educationTitle: "Formación",
-    resultsTitle: "Hechos, no adjetivos.",
-    resultsSub: "Cifras aproximadas de trabajo real. Sin nombres de sistemas internos.",
+    experienceTitle: "Dónde he trabajado.",
     caseCta: "Ver el caso completo",
     contactTitle: "¿Tienes datos que no fluyen?",
-    contactLead: "Cuéntame el contexto y el resultado que buscas.",
+    contactLead: "Escríbeme y cuéntame qué necesitas.",
     copy: "Copiar correo",
     copied: "Copiado",
-    localTime: "hora en Medellín",
-    footer: "Hecho a mano con Astro y GSAP. Tipografías Instrument Sans y Martian Mono (OFL).",
-    build: "build",
-    caseBack: "Volver a resultados",
+    caseBack: "Volver a proyectos",
     caseResult: "Resultado",
     caseCompare: "Contra los baselines",
     caseCompareNote: "Conjunto de test. Más alto es mejor.",
@@ -452,54 +291,25 @@ export const ui = {
     caseHonest: "Lectura honesta",
     caseLimits: "Limitaciones",
     caseStack: "Stack",
-    caseLinks: "Enlaces",
   },
   en: {
     title: "Fabio Marulanda — Data engineer",
     description:
       "Data engineer in Medellín: 160+ Airflow DAGs, automation with n8n and Power Automate, and analytics with Power BI. Data that flows.",
     skip: "Skip to content",
-    navLabel: "Site stages",
-    langLabel: "Language",
-    run: "run",
-    runOk: "run complete",
-    eyebrow: "Fabio Andrés Marulanda · Data engineer · Medellín",
-    heroTitle: "Data that flows.",
-    lead: "I design pipelines, automate processes and turn scattered data into reliable information for decision-making.",
-    ctaResults: "See results",
-    ctaContact: "Get in touch",
-    query: "SELECT * FROM people WHERE name ILIKE '%marulanda%';",
-    rows: "rows",
-    row: "row",
-    errors: "errors",
-    source: "source",
-    goldenLabel: "clean record",
-    hint: "Scroll to run transform",
-    dedupe: "dedupe",
     profileTitle: "I started out reading data. Now I move it.",
     profile: [
-      "I'm Fabio Andrés Marulanda, a data engineer. I started out in data analysis, so I know what the business needs from a dashboard or a model: that question guides how I design every pipeline.",
-      "Today I work at Conconcreto building pipelines with Airflow on GCP and Microsoft Fabric, internal applications and automations. Alongside that, I'm studying Data Science Engineering.",
+      "I'm Fabio. I started out analysing data, so I know what someone needs to see when they open a dashboard. That's why I care so much about how the data gets there.",
+      "Today I work at Conconcreto, building pipelines with Airflow on Google Cloud and Microsoft Fabric, internal applications and automations. I'm also studying Data Science Engineering.",
     ],
     photoAlt: "Fabio Marulanda sitting at an outdoor wooden table, wearing a hat and glasses.",
-    frontsTitle: "Three fronts, one goal",
-    stackTitle: "Tools",
-    experienceTitle: "From internship to 160 DAGs.",
-    validated: "validated",
-    validating: "validating",
-    prAuc: "Test PR-AUC",
-    educationTitle: "Education",
-    resultsTitle: "Facts, not adjectives.",
-    resultsSub: "Approximate figures from real work. No internal system names.",
+    experienceTitle: "Where I've worked.",
     caseCta: "Read the full case",
     contactTitle: "Got data that doesn't flow?",
-    contactLead: "Tell me the context and the outcome you're after.",
+    contactLead: "Write to me and tell me what you need.",
     copy: "Copy email",
     copied: "Copied",
-    localTime: "time in Medellín",
-    footer: "Handmade with Astro and GSAP. Typefaces: Instrument Sans and Martian Mono (OFL).",
-    build: "build",
-    caseBack: "Back to results",
+    caseBack: "Back to projects",
     caseResult: "Result",
     caseCompare: "Against the baselines",
     caseCompareNote: "Test set. Higher is better.",
@@ -508,6 +318,5 @@ export const ui = {
     caseHonest: "Honest reading",
     caseLimits: "Limitations",
     caseStack: "Stack",
-    caseLinks: "Links",
   },
 } as const;

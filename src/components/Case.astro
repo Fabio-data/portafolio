@@ -129,8 +129,8 @@ const metrics = [
       </div>
       <a class="btn" href={back}>← {t.caseBack}</a>
     </section>
+    <footer class="foot wrap case-foot">© {new Date().getFullYear()} {site.fullName}</footer>
   </article>
-  <footer class="foot wrap case-foot">© {new Date().getFullYear()} {site.fullName}</footer>
 </Dark>
 
 <script>
@@ -386,7 +386,7 @@ const metrics = [
   }
 
   .case-foot {
-    padding: 0 var(--gutter) 2rem;
+    margin-top: 3rem;
   }
 
   @media (min-width: 720px) {

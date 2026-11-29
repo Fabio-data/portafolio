@@ -198,7 +198,9 @@ async function initPlant() {
       start: "top 55%",
       end: "bottom 55%",
       onToggle: (self) => {
-        if (self.isActive) plant.goTo(view, motion ? 1.5 : 0);
+        if (!self.isActive) return;
+        plant.goTo(view, motion ? 1.5 : 0);
+        if (tagLayer) tagLayer.dataset.view = view;
       },
     });
   });

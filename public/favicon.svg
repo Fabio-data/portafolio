@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
   <!-- Tres filas de datos y un ✓: registros validados. -->
-  <rect width="32" height="32" rx="3" fill="#1b2230"/>
-  <path d="M6 10h11M6 16h11M6 22h11" stroke="#9aa3b2" stroke-width="2.2" stroke-linecap="round"/>
-  <path d="M19.5 16.5l3 3 6-7.5" fill="none" stroke="#4cc38a" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect width="32" height="32" rx="3" fill="#0d1317"/>
+  <path d="M6 10h11M6 16h11M6 22h11" stroke="#a3b0b9" stroke-width="2.2" stroke-linecap="round"/>
+  <path d="M19.5 16.5l3 3 6-7.5" fill="none" stroke="#f3a640" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
 </svg>
