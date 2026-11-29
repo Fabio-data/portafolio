@@ -12,4 +12,4 @@ npm run dev      # http://localhost:4321
 npm run build    # genera dist/
 ```
 
-En Vercel el dominio se detecta solo. En otro hosting, define `SITE_URL` al compilar.
+En Netlify el dominio se detecta solo. En otro hosting, define `SITE_URL` al compilar.

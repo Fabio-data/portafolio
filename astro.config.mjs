@@ -5,9 +5,8 @@ import { defineConfig, fontProviders } from "astro/config";
 // Astro genera fuentes de respaldo con métricas ajustadas, así el cambio no mueve el layout.
 const fontsource = (pkg, file) => `./node_modules/@fontsource-variable/${pkg}/files/${file}`;
 
-// Dominio para canonical, hreflang y og:image. En Vercel se toma solo del proyecto; SITE_URL lo sobrescribe.
-const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-const site = process.env.SITE_URL ?? (vercelUrl ? `https://${vercelUrl}` : undefined);
+// Dominio para canonical, hreflang y og:image. Netlify lo expone como URL al compilar; SITE_URL lo sobrescribe.
+const site = process.env.SITE_URL ?? process.env.URL;
 
 export default defineConfig({
   site,
