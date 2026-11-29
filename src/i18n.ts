@@ -89,14 +89,14 @@ export const experience: { period: T; role: T; company: string; points: Record<L
     company: "Conconcreto",
     points: {
       es: [
-        "Más de 160 DAGs en Airflow sobre GCP y Microsoft Fabric que integran SAP, servidores externos, APIs y aplicaciones internas.",
-        "Automatización de las conciliaciones contables.",
-        "Aplicaciones empresariales para las áreas internas y automatizaciones con Power Automate y n8n.",
+        "Desarrollo y mantengo, con el equipo de datos, más de 160 DAGs en Airflow sobre GCP y Microsoft Fabric que integran SAP, servidores externos, APIs y aplicaciones internas.",
+        "Automaticé las conciliaciones contables.",
+        "Construyo aplicaciones para las áreas internas y automatizaciones con Power Automate y n8n.",
       ],
       en: [
-        "160+ Airflow DAGs on GCP and Microsoft Fabric integrating SAP, external servers, APIs and internal applications.",
+        "Build and maintain 160+ Airflow DAGs with the data team, on GCP and Microsoft Fabric, integrating SAP, external servers, APIs and internal applications.",
         "Automated the accounting reconciliations.",
-        "Business applications for internal teams, plus automations with Power Automate and n8n.",
+        "Build applications for internal teams, plus automations with Power Automate and n8n.",
       ],
     },
   },
@@ -106,14 +106,14 @@ export const experience: { period: T; role: T; company: string; points: Record<L
     company: "Sodexo",
     points: {
       es: [
-        "Administración del área de datos: más de 1.000 informes de Power BI, su infraestructura y el gobierno de datos.",
-        "Pipelines y dataflows en Microsoft Fabric para integrar fuentes corporativas (SharePoint) y alimentar los informes.",
-        "Documentación técnica: diccionarios de datos y flujos analíticos.",
+        "Administré la plataforma de Power BI: más de 1.000 informes, su infraestructura y el gobierno de datos.",
+        "Construí pipelines y dataflows en Microsoft Fabric para integrar fuentes corporativas (SharePoint) y alimentar los informes.",
+        "Escribí la documentación técnica: diccionarios de datos y flujos analíticos.",
       ],
       en: [
-        "Ran the data area: 1,000+ Power BI reports, their infrastructure and data governance.",
-        "Pipelines and dataflows in Microsoft Fabric integrating corporate sources (SharePoint) to feed the reports.",
-        "Technical documentation: data dictionaries and analytical flows.",
+        "Administered the Power BI platform: 1,000+ reports, their infrastructure and data governance.",
+        "Built pipelines and dataflows in Microsoft Fabric to integrate corporate sources (SharePoint) and feed the reports.",
+        "Wrote the technical documentation: data dictionaries and analytical flows.",
       ],
     },
   },
@@ -123,14 +123,14 @@ export const experience: { period: T; role: T; company: string; points: Record<L
     company: "Saferite Solutions",
     points: {
       es: [
-        "Web scraping de más de 300 páginas de proveedores y competencia, con extracción recurrente y manejo de errores.",
-        "Pipelines de integración y bots que automatizaron los flujos de datos entre el CRM y otras plataformas (APIs, n8n).",
-        "Modelos de pronóstico de demanda y tableros en Power BI y Looker Studio.",
+        "Hice web scraping de más de 300 páginas de proveedores y competencia, con extracción recurrente y manejo de errores.",
+        "Construí pipelines de integración y bots que automatizaron los flujos de datos entre el CRM y otras plataformas (APIs, n8n).",
+        "Desarrollé modelos de pronóstico de demanda y tableros en Power BI y Looker Studio.",
       ],
       en: [
-        "Web scraping of 300+ supplier and competitor pages, with recurring extraction and error handling.",
-        "Integration pipelines and bots that automated data flows between the CRM and other platforms (APIs, n8n).",
-        "Demand forecasting models and dashboards in Power BI and Looker Studio.",
+        "Scraped 300+ supplier and competitor pages, with recurring extraction and error handling.",
+        "Built integration pipelines and bots that automated data flows between the CRM and other platforms (APIs, n8n).",
+        "Developed demand forecasting models and dashboards in Power BI and Looker Studio.",
       ],
     },
   },
@@ -140,13 +140,13 @@ export const experience: { period: T; role: T; company: string; points: Record<L
     company: "Sievert S.A.S",
     points: {
       es: [
-        "Gestión y estructuración de bases de datos para control de calidad radiológica.",
-        "Reportes automatizados y tableros de indicadores operativos.",
-        "Automatización de la consolidación y validación de datos.",
+        "Gestioné y estructuré bases de datos para control de calidad radiológica.",
+        "Creé reportes automatizados y tableros de indicadores operativos.",
+        "Automaticé la consolidación y validación de datos.",
       ],
       en: [
         "Managed and structured databases for radiological quality control.",
-        "Automated reports and operational KPI dashboards.",
+        "Built automated reports and operational KPI dashboards.",
         "Automated data consolidation and validation.",
       ],
     },
@@ -174,7 +174,7 @@ export const education: { title: T; place: string; when: T }[] = [
 /* ---------- Cifra destacada de cada empresa (se muestra junto a su experiencia) ---------- */
 
 export const metrics: Record<string, { value: number; suffix: string; label: T }> = {
-  Conconcreto: { value: 160, suffix: "+", label: { es: "DAGs en Airflow", en: "Airflow DAGs" } },
+  Conconcreto: { value: 160, suffix: "+", label: { es: "DAGs en Airflow, en equipo", en: "Airflow DAGs, team effort" } },
   Sodexo: { value: 1000, suffix: "+", label: { es: "informes de Power BI", en: "Power BI reports" } },
   "Saferite Solutions": { value: 300, suffix: "+", label: { es: "páginas scrapeadas", en: "pages scraped" } },
 };
@@ -268,7 +268,7 @@ export const ui = {
   es: {
     title: "Fabio Marulanda — Ingeniero de datos",
     description:
-      "Ingeniero de datos en Medellín: más de 160 DAGs en Airflow, automatizaciones con n8n y Power Automate, y análisis con Power BI. Datos que fluyen.",
+      "Ingeniero de datos en Medellín: pipelines con Airflow, automatizaciones con n8n y Power Automate, y análisis con Power BI. Datos que fluyen.",
     skip: "Saltar al contenido",
     profileTitle: "Empecé leyendo datos. Ahora los muevo.",
     profile: [
@@ -295,7 +295,7 @@ export const ui = {
   en: {
     title: "Fabio Marulanda — Data engineer",
     description:
-      "Data engineer in Medellín: 160+ Airflow DAGs, automation with n8n and Power Automate, and analytics with Power BI. Data that flows.",
+      "Data engineer in Medellín: Airflow pipelines, automation with n8n and Power Automate, and analytics with Power BI. Data that flows.",
     skip: "Skip to content",
     profileTitle: "I started out reading data. Now I move it.",
     profile: [
