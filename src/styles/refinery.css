@@ -267,6 +267,11 @@ img {
   .power {
     display: none;
   }
+
+  /* La insignia fija de Netlify (plan gratuito) ocupa ~64 px abajo: el pie queda por encima. */
+  .foot {
+    padding-bottom: 4.5rem;
+  }
 }
 
 /* ---- Botones y enlaces ---- */
