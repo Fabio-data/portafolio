@@ -272,8 +272,8 @@ export const ui = {
     skip: "Saltar al contenido",
     profileTitle: "Empecé leyendo datos. Ahora los muevo.",
     profile: [
-      "Soy Fabio. Empecé analizando datos, así que sé lo que alguien necesita ver cuando abre un tablero. Por eso me importa tanto cómo llegan los datos hasta ahí.",
-      "Hoy trabajo en Conconcreto: construyo pipelines con Airflow sobre Google Cloud y Microsoft Fabric, aplicaciones internas y automatizaciones. También estudio Ingeniería en Ciencia de Datos.",
+      "Soy Fabio. Empecé analizando datos, así que sé qué necesita ver alguien cuando abre un tablero. Por eso cuido cómo llegan los datos hasta ahí.",
+      "Construyo pipelines con Airflow en Google Cloud y Microsoft Fabric, además de aplicaciones internas y automatizaciones. También estudio Ingeniería en Ciencia de Datos.",
     ],
     photoAlt: "Fabio Marulanda, sentado en una mesa de madera al aire libre, con sombrero y gafas.",
     experienceTitle: "Dónde he trabajado.",
@@ -299,8 +299,8 @@ export const ui = {
     skip: "Skip to content",
     profileTitle: "I started out reading data. Now I move it.",
     profile: [
-      "I'm Fabio. I started out analysing data, so I know what someone needs to see when they open a dashboard. That's why I care so much about how the data gets there.",
-      "Today I work at Conconcreto, building pipelines with Airflow on Google Cloud and Microsoft Fabric, internal applications and automations. I'm also studying Data Science Engineering.",
+      "I'm Fabio. I started out analysing data, so I know what someone needs to see when they open a dashboard. That's why I care about how the data gets there.",
+      "I build pipelines with Airflow on Google Cloud and Microsoft Fabric, plus internal applications and automations. I'm also studying Data Science Engineering.",
     ],
     photoAlt: "Fabio Marulanda sitting at an outdoor wooden table, wearing a hat and glasses.",
     experienceTitle: "Where I've worked.",
