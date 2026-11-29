@@ -585,10 +585,12 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
   const tmp = new THREE.Vector3();
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
+  let travel = 0; // solo el último viaje de cámara mueve el rig
   const api: Refinery = {
     labels,
     goTo(view, duration) {
       const v = VIEWS[view];
+      const id = ++travel;
       if (duration <= 0) {
         Object.assign(rig, v);
         return;
@@ -596,6 +598,7 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
       const from = { ...rig };
       const start = performance.now();
       const step = () => {
+        if (id !== travel) return;
         const k = Math.min(1, (performance.now() - start) / (duration * 1000));
         const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
         rig.x = from.x + (v.x - from.x) * e;
