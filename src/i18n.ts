@@ -155,9 +155,9 @@ export const experience: { period: T; role: T; company: string; points: Record<L
 
 export const education: { title: T; place: string; when: T }[] = [
   {
-    title: { es: "Ingeniería en Ciencia de Datos", en: "B.Eng. in Data Science" },
-    place: "Politécnico Colombiano Jaime Isaza Cadavid",
-    when: { es: "2025 — hoy", en: "2025 — now" },
+    title: { es: "Análisis y Desarrollo de Software", en: "Software Analysis and Development" },
+    place: "SENA",
+    when: { es: "", en: "" },
   },
   {
     title: { es: "IBM Data Science Professional Certificate", en: "IBM Data Science Professional Certificate" },
@@ -273,7 +273,7 @@ export const ui = {
     profileTitle: "Empecé leyendo datos. Ahora los muevo.",
     profile: [
       "Soy Fabio. Empecé analizando datos, así que sé qué necesita ver alguien cuando abre un tablero. Por eso cuido cómo llegan los datos hasta ahí.",
-      "Construyo pipelines con Airflow en Google Cloud y Microsoft Fabric, además de aplicaciones internas y automatizaciones. También estudio Ingeniería en Ciencia de Datos.",
+      "Construyo pipelines con Airflow en Google Cloud y Microsoft Fabric, además de aplicaciones internas y automatizaciones. También estudio Análisis y Desarrollo de Software en el SENA.",
     ],
     photoAlt: "Fabio Marulanda, sentado en una mesa de madera al aire libre, con sombrero y gafas.",
     experienceTitle: "Dónde he trabajado.",
@@ -300,7 +300,7 @@ export const ui = {
     profileTitle: "I started out reading data. Now I move it.",
     profile: [
       "I'm Fabio. I started out analysing data, so I know what someone needs to see when they open a dashboard. That's why I care about how the data gets there.",
-      "I build pipelines with Airflow on Google Cloud and Microsoft Fabric, plus internal applications and automations. I'm also studying Data Science Engineering.",
+      "I build pipelines with Airflow on Google Cloud and Microsoft Fabric, plus internal applications and automations. I'm also studying Software Analysis and Development at SENA.",
     ],
     photoAlt: "Fabio Marulanda sitting at an outdoor wooden table, wearing a hat and glasses.",
     experienceTitle: "Where I've worked.",
