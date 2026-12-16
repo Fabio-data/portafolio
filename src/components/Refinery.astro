@@ -4,8 +4,7 @@
 import { Picture } from "astro:assets";
 import Dark from "../layouts/Dark.astro";
 import photo from "../assets/fabio.jpg";
-import appShot from "../assets/proyecto-app.png";
-import { caseModel, education, experience, metrics, sections, site, stack, tour, ui, type Lang } from "../i18n";
+import { cases, education, experience, metrics, sections, site, stack, tour, ui, type Lang } from "../i18n";
 
 interface Props {
   lang: Lang;
@@ -24,8 +23,7 @@ const L = {
     control: "Sala de control",
     tools: "Herramientas",
     projectsTitle: "Proyectos",
-    projectsLead: "Hecho de principio a fin y con el código abierto: datos, entrenamiento, pruebas y app en línea.",
-    appAlt: "App del modelo de desistimiento: formulario con los datos del cliente y un resultado de 21,7 % de probabilidad, riesgo bajo.",
+    projectsLead: "Hechos de principio a fin y con el código abierto: de la fuente de datos a lo que ve la gente.",
     education: "Formación",
   },
   en: {
@@ -38,8 +36,7 @@ const L = {
     control: "Control room",
     tools: "Tools",
     projectsTitle: "Projects",
-    projectsLead: "Built end to end and open source: data, training, tests and a live app.",
-    appAlt: "The drop-off model app: a customer data form and a result of 21.7% probability, low risk.",
+    projectsLead: "Built end to end and open source: from the data source to what people see.",
     education: "Education",
   },
 }[lang];
@@ -171,28 +168,40 @@ const pageTitle = t.title.replace(" — ", " · ");
     <div class="wrap">
       <h2 id="projects-title" class="section-title">{L.projectsTitle}</h2>
       <p class="section-lead">{L.projectsLead}</p>
-      <article class="project" data-reveal>
-        <a class="project-shot" href={caseModel.path[lang]} tabindex="-1" aria-hidden="true">
-          <Picture src={appShot} formats={["avif", "webp"]} widths={[720, 1440]} sizes="(min-width: 1080px) 55vw, 100vw" alt="" />
-        </a>
-        <div class="project-body">
-          <h3><a href={caseModel.path[lang]}>{caseModel.title[lang]}</a></h3>
-          <p>{caseModel.summary[lang]}</p>
-          <p class="project-result"><strong>{caseModel.headline.value}</strong> {caseModel.headline.label[lang]}</p>
-          <ul class="chips">{caseModel.stack.map((s) => <li>{s}</li>)}</ul>
-          <div class="project-links">
-            <a class="btn" href={caseModel.path[lang]}>{t.caseCta}</a>
-            {
-              caseModel.links.map((l) => (
-                <a class="link" href={l.href} target="_blank" rel="noopener">
-                  {l.label[lang]} ↗
+      {
+        cases.map((c) => (
+          <article class="project" data-reveal>
+            <a class="project-shot" href={c.path[lang]} tabindex="-1" aria-hidden="true">
+              <Picture src={c.shot} formats={["avif", "webp"]} widths={[720, 1440]} sizes="(min-width: 1080px) 55vw, 100vw" alt="" />
+            </a>
+            <div class="project-body">
+              <h3>
+                <a href={c.path[lang]}>{c.title[lang]}</a>
+              </h3>
+              <p>{c.summary[lang]}</p>
+              <p class="project-result">
+                <strong>{c.headline.value}</strong> {c.headline.label[lang]}
+              </p>
+              <ul class="chips">
+                {c.stack.map((s) => (
+                  <li>{s}</li>
+                ))}
+              </ul>
+              <div class="project-links">
+                <a class="btn" href={c.path[lang]}>
+                  {t.caseCta}
                 </a>
-              ))
-            }
-          </div>
-        </div>
-        <p class="sr-only">{L.appAlt}</p>
-      </article>
+                {c.links.map((l) => (
+                  <a class="link" href={l.href} target="_blank" rel="noopener">
+                    {l.label[lang]} ↗
+                  </a>
+                ))}
+              </div>
+            </div>
+            <p class="sr-only">{c.shotAlt[lang]}</p>
+          </article>
+        ))
+      }
     </div>
   </section>
 
@@ -668,10 +677,21 @@ const pageTitle = t.title.replace(" — ", " · ");
     }
   }
 
+  .project + .project {
+    margin-top: clamp(4.5rem, 9vw, 7.5rem);
+  }
+
   @media (min-width: 1080px) {
     .project {
       grid-template-columns: 1.25fr 1fr;
       gap: 3.5rem;
+    }
+    /* Proyectos alternos: la captura cambia de lado para que la sección respire. */
+    .project:nth-of-type(even) {
+      grid-template-columns: 1fr 1.25fr;
+    }
+    .project:nth-of-type(even) .project-shot {
+      order: 2;
     }
   }
 

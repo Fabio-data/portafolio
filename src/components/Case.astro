@@ -1,23 +1,19 @@
 ---
-// Caso completo: modelo de desistimiento, en el lenguaje de la refinería.
+// Caso completo de un proyecto, en el lenguaje de la refinería.
 import { Picture } from "astro:assets";
 import Dark from "../layouts/Dark.astro";
-import appShot from "../assets/proyecto-app.png";
-import { caseModel as c, sections, site, ui, type Lang } from "../i18n";
+import { cases, sections, site, ui, type Lang } from "../i18n";
 
 interface Props {
   lang: Lang;
+  c: (typeof cases)[number];
 }
-const { lang } = Astro.props;
+const { lang, c } = Astro.props;
 const t = ui[lang];
 const ids = sections[lang].ids;
 const locale = lang === "es" ? "es-CO" : "en-US";
 const dec = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const back = `/${lang}/#${ids[3]}`;
-const L = {
-  es: { kind: "Proyecto · ciencia de datos", appAlt: "La app en Streamlit: formulario con los datos del cliente y un resultado de 21,7 % de probabilidad de desistir, riesgo bajo." },
-  en: { kind: "Project · data science", appAlt: "The Streamlit app: a customer data form and a result of 21.7% drop-off probability, low risk." },
-}[lang];
 const metrics = [
   { key: "roc", label: "ROC-AUC" },
   { key: "pr", label: "PR-AUC" },
@@ -29,7 +25,7 @@ const metrics = [
   <article class="case">
     <div class="case-top wrap">
     <header class="case-hero">
-      <p class="station">{L.kind}</p>
+      <p class="station">{c.kind[lang]}</p>
       <h1>{c.title[lang]}</h1>
       <p class="lead">{c.summary[lang]}</p>
       <dl class="facts">
@@ -54,7 +50,7 @@ const metrics = [
     </header>
 
     <figure class="case-shot">
-      <Picture src={appShot} formats={["avif", "webp"]} widths={[720, 1440]} sizes="(min-width: 1080px) 40vw, 100vw" alt={L.appAlt} loading="eager" />
+      <Picture src={c.shot} formats={["avif", "webp"]} widths={[720, 1440]} sizes="(min-width: 1080px) 40vw, 100vw" alt={c.shotAlt[lang]} loading="eager" />
     </figure>
     </div>
 
@@ -63,6 +59,19 @@ const metrics = [
       <p class="result">{c.result[lang]}</p>
     </section>
 
+    {
+      "figure" in c && (
+        <section class="case-block wrap" aria-labelledby="figure-title" data-reveal>
+          <h2 id="figure-title" class="station">{c.figure.title[lang]}</h2>
+          <figure class="case-fig">
+            <Picture src={c.figure.src} formats={["avif", "webp"]} widths={[720, 1200]} sizes="(min-width: 1280px) 1200px, 100vw" alt={c.figure.alt[lang]} />
+            <figcaption>{c.figure.caption[lang]}</figcaption>
+          </figure>
+        </section>
+      )
+    }
+
+    {"models" in c && (
     <section class="case-block wrap" aria-labelledby="compare-title" data-reveal>
       <h2 id="compare-title" class="station">{t.caseCompare}</h2>
       <div class="table-wrap">
@@ -95,6 +104,7 @@ const metrics = [
         </table>
       </div>
     </section>
+    )}
 
     <section class="case-block wrap" aria-labelledby="how-title">
       <h2 id="how-title" class="station">{t.caseHow}</h2>
@@ -237,6 +247,27 @@ const metrics = [
     letter-spacing: -0.02em;
     max-width: 30ch;
     text-wrap: balance;
+  }
+
+  /* ---- Figura: una captura del producto real ---- */
+  .case-fig {
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .case-fig img {
+    width: 100%;
+    height: auto;
+    border-radius: 14px;
+    border: 1px solid var(--line);
+  }
+
+  .case-fig figcaption {
+    max-width: 62ch;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--muted);
   }
 
   /* ---- Tabla contra los baselines ---- */

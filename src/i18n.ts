@@ -1,4 +1,7 @@
 // Todo el contenido del sitio vive aquí, en español e inglés.
+import appShot from "./assets/proyecto-app.png";
+import obsShot from "./assets/proyecto-observatorio.png";
+import obsFranjas from "./assets/observatorio-franjas.png";
 
 export const langs = ["es", "en"] as const;
 export type Lang = (typeof langs)[number];
@@ -184,6 +187,12 @@ export const metrics: Record<string, { value: number; suffix: string; label: T }
 export const caseModel = {
   path: { es: "/es/proyectos/modelo-desistimiento/", en: "/en/projects/credit-drop-off-model/" } as T,
   title: { es: "Modelo de desistimiento de crédito", en: "Credit drop-off model" } as T,
+  kind: { es: "Proyecto · ciencia de datos", en: "Project · data science" } as T,
+  shot: appShot,
+  shotAlt: {
+    es: "La app en Streamlit: formulario con los datos del cliente y un resultado de 21,7 % de probabilidad de desistir, riesgo bajo.",
+    en: "The Streamlit app: a customer data form and a result of 21.7% drop-off probability, low risk.",
+  } as T,
   summary: {
     es: "Predice qué clientes abandonarán su solicitud de crédito, para que el equipo comercial sepa a quién llamar antes de perderlo.",
     en: "Predicts which customers will abandon their credit application, so the sales team knows who to call before losing them.",
@@ -261,6 +270,108 @@ export const caseModel = {
     { label: { es: "Informe", en: "Report" } as T, href: "https://fabio-data.github.io/Modelo-Desistimiento-de-clientes/" },
   ],
 };
+
+/* ---------- Caso: observatorio de datos abiertos ---------- */
+
+const observatorio = "https://fabio-data.github.io/observatorio-datos-abiertos/";
+
+// Cifras de la primera foto (15 de diciembre de 2026); el informe en vivo las renueva cada mañana.
+export const caseObservatorio = {
+  path: { es: "/es/proyectos/observatorio-datos-abiertos/", en: "/en/projects/open-data-observatory/" } as T,
+  title: { es: "Observatorio de datos abiertos", en: "Open data observatory" } as T,
+  kind: { es: "Proyecto · ingeniería de datos", en: "Project · data engineering" } as T,
+  shot: obsShot,
+  shotAlt: {
+    es: "El informe del observatorio: la pregunta «¿Se actualizan los datos abiertos de Colombia?», la respuesta 80,2 % y una cuadrícula de 8.493 cuadros, casi toda en ámbar.",
+    en: "The observatory report: the question “Are Colombia's open data kept up to date?”, the answer 80.2% and a grid of 8,493 squares, mostly amber.",
+  } as T,
+  summary: {
+    es: "Revisa cada mañana el catálogo completo de datos.gov.co y cuenta cuántos conjuntos llevan más tiempo sin actualizarse del que promete su propia ficha.",
+    en: "Every morning it checks the full datos.gov.co catalogue and counts how many datasets have gone longer without an update than their own listing promises.",
+  } as T,
+  headline: { value: "8/10", label: { es: "conjuntos públicos atrasados", en: "public datasets overdue" } as T },
+  result: {
+    es: "6.815 de 8.493 conjuntos van atrasados. El que más visitas tiene, casos de COVID-19, promete actualizarse a diario y lleva 1.062 días quieto.",
+    en: "6,815 of 8,493 datasets are overdue. The one with the most views, COVID-19 cases, promises daily updates and has sat still for 1,062 days.",
+  } as T,
+  facts: [
+    { k: { es: "conjuntos", en: "datasets" } as T, v: { es: "8.493", en: "8,493" } as T },
+    { k: { es: "atrasados", en: "overdue" } as T, v: { es: "80,2 %", en: "80.2%" } as T },
+    { k: { es: "más del triple", en: "over 3× late" } as T, v: { es: "3.781", en: "3,781" } as T },
+    { k: { es: "fotos", en: "snapshots" } as T, v: { es: "1 al día", en: "1 a day" } as T },
+  ],
+  figure: {
+    src: obsFranjas,
+    title: { es: "Lo que prometen contra lo que pasa", en: "What they promise vs. what happens" } as T,
+    alt: {
+      es: "Puntos por frecuencia prometida, de Diaria a Anual, sobre una escala de días logarítmica. En las filas Mensual, Trimestral, Semestral y Anual casi todos los puntos, en ámbar, quedan a la derecha de la línea del plazo.",
+      en: "Dots by promised frequency, from daily to annual, on a logarithmic day scale. In the monthly, quarterly, half-yearly and annual rows almost every dot, in amber, sits right of the deadline line.",
+    } as T,
+    caption: {
+      es: "Cada punto es un conjunto, según los días que lleva sin cambios; la línea de cada fila es el plazo que permite su frecuencia. En el informe en vivo se puede buscar cualquier conjunto o entidad.",
+      en: "Each dot is a dataset, placed by days without changes; the line in each row is the deadline its frequency allows. The live report, in Spanish, lets you search any dataset or publisher.",
+    } as T,
+  },
+  steps: [
+    {
+      id: "ingest",
+      title: { es: "Ingesta", en: "Ingestion" } as T,
+      text: {
+        es: "Una sola llamada a la API de Socrata trae el catálogo completo. La foto del día se guarda en Parquet dentro del repositorio antes de correr nada más: si algo falla después, el día no se pierde.",
+        en: "A single call to the Socrata API pulls the whole catalogue. The day's snapshot is saved as Parquet in the repository before anything else runs: if a later step fails, the day isn't lost.",
+      } as T,
+    },
+    {
+      id: "model",
+      title: { es: "Modelos", en: "Models" } as T,
+      text: {
+        es: "dbt sobre DuckDB: las fotos pasan por staging, el plazo de cada frecuencia vive en un seed y estado_conjuntos decide quién está al día. Las pruebas de dbt corren en cada push.",
+        en: "dbt on DuckDB: snapshots go through staging, each frequency's deadline lives in a seed and estado_conjuntos decides who is up to date. dbt tests run on every push.",
+      } as T,
+    },
+    {
+      id: "history",
+      title: { es: "Historial", en: "History" } as T,
+      text: {
+        es: "Cada foto se compara con la anterior: cambios_columnas registra qué conjuntos agregaron o quitaron columnas, un cambio que rompe en silencio los análisis de quien los usa.",
+        en: "Each snapshot is compared with the previous one: cambios_columnas records which datasets added or dropped columns, a change that silently breaks the analyses of anyone using them.",
+      } as T,
+    },
+    {
+      id: "publish",
+      title: { es: "Publicación", en: "Publishing" } as T,
+      text: {
+        es: "pagina.py arma un informe estático con una cuadrícula de todos los conjuntos, un gráfico por frecuencia y un buscador. GitHub Actions lo corre cada mañana a las 6:17 y lo publica en GitHub Pages.",
+        en: "pagina.py builds a static report with a grid of every dataset, a chart per frequency and a search box. GitHub Actions runs it every morning at 6:17 and publishes it to GitHub Pages.",
+      } as T,
+    },
+  ],
+  honest: {
+    es: "Mido lo que dice la ficha, no los datos: si una entidad sube datos nuevos sin que cambie la fecha de actualización, cuenta como atrasada, y al revés. Atrasado tampoco quiere decir roto: muchos conjuntos se dejaron de publicar y nadie cambió la ficha. Pero quien llega a buscarlos no tiene cómo saberlo, y eso es lo que el informe deja a la vista.",
+    en: "I measure what the listing says, not the data: if a publisher uploads new rows without the update date changing, it counts as overdue, and vice versa. Overdue doesn't mean broken either: many datasets were discontinued and nobody updated the listing. But whoever comes looking for them has no way of knowing, and that is what the report brings into view.",
+  } as T,
+  limits: {
+    es: [
+      "El margen de cada frecuencia (2 días para «Diaria», 380 para «Anual») es una decisión mía, documentada en el seed; con otros márgenes cambian las cifras.",
+      "El historial empieza el 15 de diciembre de 2026: los cambios de columnas se detectan desde la segunda foto.",
+      "Las cifras de esta página son de esa primera foto; el informe en vivo se actualiza cada mañana.",
+    ],
+    en: [
+      "Each frequency's margin (2 days for “Daily”, 380 for “Annual”) is my own call, documented in the seed; other margins would change the figures.",
+      "History starts on 15 December 2026: column changes are detected from the second snapshot onwards.",
+      "The figures on this page come from that first snapshot; the live report updates every morning.",
+    ],
+  } as Record<Lang, string[]>,
+  stack: ["Python", "DuckDB", "dbt", "Parquet", "Socrata API", "GitHub Actions", "GitHub Pages"],
+  links: [
+    { label: { es: "Informe en vivo", en: "Live report" } as T, href: observatorio },
+    { label: { es: "Código", en: "Code" } as T, href: "https://github.com/Fabio-data/observatorio-datos-abiertos" },
+    { label: { es: "Datos en CSV", en: "CSV data" } as T, href: `${observatorio}estado.csv` },
+  ],
+};
+
+// Orden de la sección de proyectos: el más reciente primero.
+export const cases = [caseObservatorio, caseModel];
 
 /* ---------- Textos de interfaz ---------- */
 
