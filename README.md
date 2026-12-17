@@ -13,3 +13,7 @@ npm run build    # genera dist/
 ```
 
 En Netlify el dominio se detecta solo. En otro hosting, define `SITE_URL` al compilar.
+
+## Licencia
+
+El código está bajo licencia [MIT](LICENSE). Los textos, la foto y las capturas son míos y no entran en esa licencia.

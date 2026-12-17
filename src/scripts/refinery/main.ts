@@ -135,9 +135,21 @@ async function initPlant() {
     });
   }
 
+  // Si el navegador pierde el contexto WebGL (se reinicia la GPU o hay demasiadas
+  // pestañas con 3D), se para el bucle y se ocultan la escena y sus etiquetas.
+  // Three.js vuelve a montar la escena si el navegador devuelve el contexto.
+  let lost = false;
+  const setLost = (value: boolean) => {
+    lost = value;
+    canvas.classList.toggle("is-ready", !value);
+    if (tagLayer) tagLayer.style.display = value ? "none" : "";
+  };
+  canvas.addEventListener("webglcontextlost", () => setLost(true));
+  canvas.addEventListener("webglcontextrestored", () => setLost(false));
+
   // Un solo bucle: el ticker de GSAP.
   gsap.ticker.add((_time, deltaMs) => {
-    if (covered) return;
+    if (covered || lost) return;
     plant.frame(Math.min(deltaMs, 50) / 1000);
     placeTags();
   });

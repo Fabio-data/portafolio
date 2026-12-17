@@ -77,8 +77,8 @@ export const tour: { id: "extract" | "transform" | "validate" | "load"; station:
 /* ---------- Perfil ---------- */
 
 export const stack: { label: T; items: string[] }[] = [
-  { label: { es: "Ingeniería de datos", en: "Data engineering" }, items: ["Python", "SQL", "Airflow", "ETL", "APIs", "Web scraping"] },
-  { label: { es: "Plataformas", en: "Platforms" }, items: ["Google Cloud", "Microsoft Fabric", "SAP", "SharePoint"] },
+  { label: { es: "Ingeniería de datos", en: "Data engineering" }, items: ["Python", "SQL", "Airflow", "dbt", "DuckDB", "ETL", "APIs", "Web scraping"] },
+  { label: { es: "Plataformas", en: "Platforms" }, items: ["Google Cloud", "Microsoft Fabric", "GitHub Actions", "SAP", "SharePoint"] },
   { label: { es: "Automatización", en: "Automation" }, items: ["n8n", "Power Automate", "Bots"] },
   { label: { es: "Análisis y BI", en: "Analytics & BI" }, items: ["Power BI", "Looker Studio", "Pandas", "scikit-learn", "LightGBM"] },
 ];
@@ -275,7 +275,7 @@ export const caseModel = {
 
 const observatorio = "https://fabio-data.github.io/observatorio-datos-abiertos/";
 
-// Cifras de la primera foto (15 de diciembre de 2026); el informe en vivo las renueva cada mañana.
+// Cifras de la primera foto (15 de diciembre de 2026); el informe en vivo las renueva cada día.
 export const caseObservatorio = {
   path: { es: "/es/proyectos/observatorio-datos-abiertos/", en: "/en/projects/open-data-observatory/" } as T,
   title: { es: "Observatorio de datos abiertos", en: "Open data observatory" } as T,
@@ -286,8 +286,8 @@ export const caseObservatorio = {
     en: "The observatory report: the question “Are Colombia's open data kept up to date?”, the answer 80.2% and a grid of 8,493 squares, mostly amber.",
   } as T,
   summary: {
-    es: "Revisa cada mañana el catálogo completo de datos.gov.co y cuenta cuántos conjuntos llevan más tiempo sin actualizarse del que promete su propia ficha.",
-    en: "Every morning it checks the full datos.gov.co catalogue and counts how many datasets have gone longer without an update than their own listing promises.",
+    es: "Revisa cada día el catálogo completo de datos.gov.co y cuenta cuántos conjuntos llevan más tiempo sin actualizarse del que promete su propia ficha.",
+    en: "Every day it checks the full datos.gov.co catalogue and counts how many datasets have gone longer without an update than their own listing promises.",
   } as T,
   headline: { value: "8/10", label: { es: "conjuntos públicos atrasados", en: "public datasets overdue" } as T },
   result: {
@@ -297,7 +297,7 @@ export const caseObservatorio = {
   facts: [
     { k: { es: "conjuntos", en: "datasets" } as T, v: { es: "8.493", en: "8,493" } as T },
     { k: { es: "atrasados", en: "overdue" } as T, v: { es: "80,2 %", en: "80.2%" } as T },
-    { k: { es: "más del triple", en: "over 3× late" } as T, v: { es: "3.781", en: "3,781" } as T },
+    { k: { es: "más del triple de su plazo", en: "over 3× their deadline" } as T, v: { es: "3.781", en: "3,781" } as T },
     { k: { es: "fotos", en: "snapshots" } as T, v: { es: "1 al día", en: "1 a day" } as T },
   ],
   figure: {
@@ -341,8 +341,8 @@ export const caseObservatorio = {
       id: "publish",
       title: { es: "Publicación", en: "Publishing" } as T,
       text: {
-        es: "pagina.py arma un informe estático con una cuadrícula de todos los conjuntos, un gráfico por frecuencia y un buscador. GitHub Actions lo corre cada mañana a las 6:17 y lo publica en GitHub Pages.",
-        en: "pagina.py builds a static report with a grid of every dataset, a chart per frequency and a search box. GitHub Actions runs it every morning at 6:17 and publishes it to GitHub Pages.",
+        es: "pagina.py arma un informe estático con una cuadrícula de todos los conjuntos, un gráfico por frecuencia y un buscador. GitHub Actions lo corre una vez al día y lo publica en GitHub Pages.",
+        en: "pagina.py builds a static report with a grid of every dataset, a chart per frequency and a search box. GitHub Actions runs it once a day and publishes it to GitHub Pages.",
       } as T,
     },
   ],
@@ -354,12 +354,12 @@ export const caseObservatorio = {
     es: [
       "El margen de cada frecuencia (2 días para «Diaria», 380 para «Anual») es una decisión mía, documentada en el seed; con otros márgenes cambian las cifras.",
       "El historial empieza el 15 de diciembre de 2026: los cambios de columnas se detectan desde la segunda foto.",
-      "Las cifras de esta página son de esa primera foto; el informe en vivo se actualiza cada mañana.",
+      "Las cifras de esta página son de esa primera foto; el informe en vivo se actualiza cada día.",
     ],
     en: [
       "Each frequency's margin (2 days for “Daily”, 380 for “Annual”) is my own call, documented in the seed; other margins would change the figures.",
       "History starts on 15 December 2026: column changes are detected from the second snapshot onwards.",
-      "The figures on this page come from that first snapshot; the live report updates every morning.",
+      "The figures on this page come from that first snapshot; the live report updates every day.",
     ],
   } as Record<Lang, string[]>,
   stack: ["Python", "DuckDB", "dbt", "Parquet", "Socrata API", "GitHub Actions", "GitHub Pages"],
