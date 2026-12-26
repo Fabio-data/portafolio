@@ -2,6 +2,8 @@
 import appShot from "./assets/proyecto-app.png";
 import obsShot from "./assets/proyecto-observatorio.png";
 import obsFranjas from "./assets/observatorio-franjas.png";
+import homShot from "./assets/proyecto-homicidios.png";
+import homMatriz from "./assets/homicidios-matriz.png";
 
 export const langs = ["es", "en"] as const;
 export type Lang = (typeof langs)[number];
@@ -370,8 +372,107 @@ export const caseObservatorio = {
   ],
 };
 
+/* ---------- Caso: un homicidio, tres cifras ---------- */
+
+const homicidios = "https://fabio-data.github.io/un-homicidio-tres-cifras/";
+
+// Cifras de las publicaciones disponibles en diciembre de 2026; la página en vivo se revisa cada mes.
+export const caseHomicidios = {
+  path: { es: "/es/proyectos/un-homicidio-tres-cifras/", en: "/en/projects/one-homicide-three-counts/" } as T,
+  title: { es: "Un homicidio, tres cifras", en: "One homicide, three counts" } as T,
+  kind: { es: "Proyecto · ingeniería de datos", en: "Project · data engineering" } as T,
+  shot: homShot,
+  shotAlt: {
+    es: "La portada de la página: el título «Un homicidio, tres cifras» y los homicidios de 2024 según MinDefensa (13.497), Medicina Legal (14.021) y la Fiscalía (13.296).",
+    en: "The top of the page, in Spanish: the title “Un homicidio, tres cifras” and the 2024 homicides according to the Ministry of Defence (13,497), the forensic institute (14,021) and the prosecutor's office (13,296).",
+  } as T,
+  summary: {
+    es: "Tres entidades públicas cuentan los homicidios de Colombia y no coinciden. Este pipeline las concilia y muestra en qué años y departamentos no cuadran.",
+    en: "Three public bodies count Colombia's homicides and they don't agree. This pipeline reconciles them and shows the years and departments where they don't match.",
+  } as T,
+  headline: { value: "725", label: { es: "víctimas de diferencia en 2024", en: "victims apart in 2024" } as T },
+  result: {
+    es: "En 2022, Medicina Legal pasó de ser la fuente que menos homicidios contaba a ser la que más. No encontré un documento público que lo explique.",
+    en: "In 2022 the forensic institute went from counting the fewest homicides to counting the most. I found no public document explaining why.",
+  } as T,
+  facts: [
+    { k: { es: "MinDefensa, 2024", en: "Ministry of Defence, 2024" } as T, v: { es: "13.497", en: "13,497" } as T },
+    { k: { es: "Medicina Legal, 2024", en: "Forensic institute, 2024" } as T, v: { es: "14.021", en: "14,021" } as T },
+    { k: { es: "Fiscalía, 2024", en: "Prosecutor's office, 2024" } as T, v: { es: "13.296", en: "13,296" } as T },
+    { k: { es: "corrida", en: "schedule" } as T, v: { es: "mensual", en: "monthly" } as T },
+  ],
+  figure: {
+    src: homMatriz,
+    title: { es: "Dónde no cuadran", en: "Where they don't match" } as T,
+    alt: {
+      es: "Tabla de departamentos por año, de 2015 a 2024, con la diferencia entre MinDefensa y Medicina Legal. Predomina el ámbar hasta 2021 en Antioquia, Cauca, Chocó y Córdoba; desde 2022 aparecen más casillas azules.",
+      en: "Table of departments by year, 2015 to 2024, with the difference between the Ministry of Defence and the forensic institute. Amber dominates until 2021 in Antioquia, Cauca, Chocó and Córdoba; from 2022 more cells turn blue.",
+    } as T,
+    caption: {
+      es: "MinDefensa menos Medicina Legal. Ámbar: MinDefensa cuenta más. Azul: Medicina Legal cuenta más. Sin color: la diferencia cabe en la tolerancia. Se ve una parte; la página en vivo trae todos los departamentos y los otros dos pares.",
+      en: "Ministry of Defence minus forensic institute. Amber: the Ministry counts more. Blue: the institute counts more. No colour: the gap is within tolerance. This is an excerpt; the live page, in Spanish, has every department and the other two pairs.",
+    } as T,
+  },
+  steps: [
+    {
+      id: "ingest",
+      title: { es: "Ingesta", en: "Ingestion" } as T,
+      text: {
+        es: "Python y DuckDB leen las tres fuentes por la API de datos.gov.co y guardan una foto en Parquet por cada publicación. Repetir la descarga no duplica nada, y si la suma no coincide con el total del portal, falla.",
+        en: "Python and DuckDB read the three sources through the datos.gov.co API and save one Parquet snapshot per release. Re-running it duplicates nothing, and if the sum doesn't match the portal's total, it fails.",
+      } as T,
+    },
+    {
+      id: "reconcile",
+      title: { es: "Conciliación", en: "Reconciliation" } as T,
+      text: {
+        es: "dbt lleva todo a los mismos códigos de departamento y compara las fuentes de dos en dos. Las pruebas unitarias cubren la tolerancia y la limpieza de códigos; otra prueba revisa que no se pierda ninguna víctima.",
+        en: "dbt maps everything to the same department codes and compares the sources in pairs. Unit tests cover the tolerance and the code clean-up; another test checks that no victim gets lost.",
+      } as T,
+    },
+    {
+      id: "orchestrate",
+      title: { es: "Orquestación", en: "Orchestration" } as T,
+      text: {
+        es: "Un DAG de Airflow 3 descarga las fuentes en paralelo y después concilia. Reintenta la red, pero no las pruebas de datos. Se levanta con Docker, y cada push comprueba que el DAG carga.",
+        en: "An Airflow 3 DAG downloads the sources in parallel and then reconciles them. It retries the network, but not the data tests. It runs in Docker, and every push checks that the DAG loads.",
+      } as T,
+    },
+    {
+      id: "publish",
+      title: { es: "Publicación", en: "Publishing" } as T,
+      text: {
+        es: "GitHub Actions corre cada mes los mismos comandos que el DAG y publica la página en GitHub Pages. Así no hay que pagar un Airflow encendido todo el día.",
+        en: "GitHub Actions runs the same commands as the DAG every month and publishes the page to GitHub Pages. That way there's no need to pay for an always-on Airflow.",
+      } as T,
+    },
+  ],
+  honest: {
+    es: "Que no cuadren no significa que alguna entidad mienta: una registra el caso policial, otra la necropsia y otra el proceso penal. Tampoco son del todo independientes, porque la Policía y la Fiscalía intercambian registros. El proyecto muestra dónde y cuánto se separan; el porqué lo tiene que explicar cada entidad.",
+    en: "A mismatch doesn't mean anyone is lying: one body records the police case, another the autopsy and another the criminal proceeding. They aren't fully independent either, since the police and the prosecutor's office exchange records. The project shows where and by how much they diverge; the why is for each body to explain.",
+  } as T,
+  limits: {
+    es: [
+      "La tolerancia (10 víctimas o 5 %) es una decisión mía; con otra cambia cuántos departamentos cuadran.",
+      "La Fiscalía entra desde 2018 y las cifras definitivas de Medicina Legal llegan a 2024.",
+      "No sirve para ordenar departamentos por violencia: no tiene en cuenta su población.",
+    ],
+    en: [
+      "The tolerance (10 victims or 5%) is my own call; a different one changes how many departments match.",
+      "The prosecutor's data starts in 2018, and the forensic institute's final figures run to 2024.",
+      "It can't be used to rank departments by violence: it doesn't account for population.",
+    ],
+  } as Record<Lang, string[]>,
+  stack: ["Python", "Airflow", "dbt", "DuckDB", "Docker", "Parquet", "Socrata API", "GitHub Actions", "GitHub Pages"],
+  links: [
+    { label: { es: "Página en vivo", en: "Live page" } as T, href: homicidios },
+    { label: { es: "Código", en: "Code" } as T, href: "https://github.com/Fabio-data/un-homicidio-tres-cifras" },
+    { label: { es: "Datos en CSV", en: "CSV data" } as T, href: `${homicidios}conciliacion.csv` },
+  ],
+};
+
 // Orden de la sección de proyectos: el más reciente primero.
-export const cases = [caseObservatorio, caseModel];
+export const cases = [caseHomicidios, caseObservatorio, caseModel];
 
 /* ---------- Textos de interfaz ---------- */
 
