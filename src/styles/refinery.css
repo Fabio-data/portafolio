@@ -231,7 +231,6 @@ img {
   color: var(--amber);
 }
 
-/* Móvil: la navegación pasa a una segunda fila deslizable, nunca desaparece. */
 @media (max-width: 899px) {
   :root {
     --top-h: 6.2rem;
@@ -268,7 +267,6 @@ img {
     display: none;
   }
 
-  /* La insignia fija de Netlify (plan gratuito) ocupa ~64 px abajo: el pie queda por encima. */
   .foot {
     padding-bottom: 4.5rem;
   }

@@ -3,6 +3,7 @@
 // la máquina de transformación las normaliza en bloques blancos iguales, la compuerta
 // láser las valida, el almacén las carga (y crecen las torres) y la sala de control
 // las sirve en una pantalla. Todo se dibuja con primitivas: no hay modelos externos.
+import { gsap } from "gsap";
 import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/examples/jsm/geometries/RoundedBoxGeometry.js";
 
@@ -23,8 +24,6 @@ const PAL = {
   ink: 0x15181b,
 };
 
-// Vistas de cámara: objetivo (x, z), zoom y desplazamiento horizontal del sujeto en pantalla.
-// `y`: altura del objetivo (más alto = la escena baja en pantalla).
 const VIEWS: Record<ViewId, { x: number; y: number; z: number; zoom: number; shift: number }> = {
   overview: { x: -1.5, y: 3.6, z: -2.5, zoom: 0.78, shift: 0.2 },
   extract: { x: -23, y: 1.8, z: -4.5, zoom: 1.75, shift: 0.32 },
@@ -34,10 +33,9 @@ const VIEWS: Record<ViewId, { x: number; y: number; z: number; zoom: number; shi
   serve: { x: 22.5, y: 1.4, z: 1.2, zoom: 2.3, shift: 0.32 },
 };
 
-const DIR = new THREE.Vector3(1, 0.86, 1).normalize(); // dirección isométrica de la cámara
-const RIGHT = new THREE.Vector3(1, 0, -1).normalize(); // "derecha" de la pantalla en el suelo
+const DIR = new THREE.Vector3(1, 0.86, 1).normalize();
+const RIGHT = new THREE.Vector3(1, 0, -1).normalize();
 
-// Recorrido de la cinta (eje X).
 const BELT_START = -19.2;
 const BELT_END = 12.6;
 const MACHINE_IN = -12.4;
@@ -48,8 +46,8 @@ const BELT_TOP = 0.78;
 const mat = (color: number, extra: THREE.MeshStandardMaterialParameters = {}) =>
   new THREE.MeshStandardMaterial({ color, roughness: 0.78, metalness: 0.06, ...extra });
 
-const glowMat = (color: number, intensity = 1.4) =>
-  new THREE.MeshStandardMaterial({ color: 0x000000, emissive: color, emissiveIntensity: intensity, roughness: 1 });
+const glowMat = () =>
+  new THREE.MeshStandardMaterial({ color: 0x000000, emissive: PAL.amber, emissiveIntensity: 1.4, roughness: 1 });
 
 function rbox(w: number, h: number, d: number, m: THREE.Material, r = 0.14) {
   const mesh = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2.2, h / 2.2, d / 2.2)), m);
@@ -96,7 +94,6 @@ function gearGeometry(r: number, teeth: number, depth: number) {
   });
 }
 
-/** Pantalla de la sala de control: un tablero dibujado en canvas (barras + línea). */
 function dashboardTexture() {
   const c = document.createElement("canvas");
   c.width = 512;
@@ -134,7 +131,6 @@ function dashboardTexture() {
   return tex;
 }
 
-/** Textura de la banda de la cinta: franjas que se desplazan. */
 function beltTexture() {
   const c = document.createElement("canvas");
   c.width = 64;
@@ -154,24 +150,19 @@ function beltTexture() {
 export interface Label {
   text: string;
   anchor: THREE.Vector3;
-  station?: StationId;
+  station: StationId;
 }
 
 export interface Refinery {
   labels: Label[];
-  /** Mueve la cámara a una vista; duración 0 = salto (movimiento reducido). */
   goTo(view: ViewId, duration: number): void;
-  /** Avanza la simulación `dt` segundos y dibuja. */
   frame(dt: number): void;
   resize(w: number, h: number): void;
   setPointer(nx: number, ny: number): void;
-  /** Estación bajo el puntero (coordenadas normalizadas -1..1), o null. */
   pick(nx: number, ny: number): StationId | null;
   setHover(id: StationId | null): void;
-  /** Encendido de la planta, 0 → 1. */
   setPower(v: number): void;
   project(v: THREE.Vector3, out: { x: number; y: number; visible: boolean }): void;
-  dispose(): void;
 }
 
 export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boolean; lowPower: boolean }): Refinery {
@@ -194,15 +185,12 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
   let aspect = 1;
 
   const placeCamera = () => {
-    // En vertical (móvil) el encuadre se abre y el sujeto se centra arriba: el texto va abajo.
     const portrait = aspect < 1;
     const fit = portrait ? Math.max(0.38, aspect * 0.86) : 1;
     const zoom = rig.zoom * fit;
     const target = new THREE.Vector3(rig.x, rig.y - (portrait ? 5 / zoom : 0), rig.z);
     const halfW = HALF_H * aspect;
-    // En vertical, la planta se corre un poco a la derecha: las fuentes de la izquierda no se cortan.
     target.addScaledVector(RIGHT, ((portrait ? -0.1 : -rig.shift) * halfW) / zoom);
-    // Paralaje del puntero: la planta se inclina levemente hacia el cursor.
     target.addScaledVector(RIGHT, pointer.sx * 0.9);
     target.y += pointer.sy * 0.5;
     camera.position.copy(target).addScaledVector(DIR, 90);
@@ -241,13 +229,12 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
     skin: mat(PAL.skin, { roughness: 0.85 }),
     cream: mat(PAL.cream, { roughness: 0.6 }),
   };
-  // Luces de cada estación: se encienden en el arranque y brillan al pasar el cursor.
   const stationGlows: Record<StationId, THREE.MeshStandardMaterial> = {
-    extract: glowMat(PAL.amber),
-    transform: glowMat(PAL.amber),
-    validate: glowMat(PAL.amber),
-    load: glowMat(PAL.amber),
-    serve: glowMat(PAL.amber),
+    extract: glowMat(),
+    transform: glowMat(),
+    validate: glowMat(),
+    load: glowMat(),
+    serve: glowMat(),
   };
   const STATIONS = Object.keys(stationGlows) as StationId[];
 
@@ -265,16 +252,16 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
   scene.add(grid);
 
   const labels: Label[] = [];
-  const hit: { mesh: THREE.Mesh; id: StationId }[] = [];
+  const hit: THREE.Mesh[] = [];
   const hitMat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false });
   const addHit = (id: StationId, w: number, h: number, d: number, x: number, y: number, z: number) => {
     const m = place(new THREE.Mesh(new THREE.BoxGeometry(w, h, d), hitMat), x, y, z);
+    m.userData.id = id;
     scene.add(m);
-    hit.push({ mesh: m, id });
+    hit.push(m);
   };
 
   // ---- 1 · Extract: fuentes de todo tipo, cada una con su forma ----
-  // Genéricas a propósito: el mensaje es "cualquier fuente", no una tecnología concreta.
   const pipeCurves: THREE.CatmullRomCurve3[] = [];
   const addPipe = (points: THREE.Vector3[]) => {
     const curve = new THREE.CatmullRomCurve3([
@@ -293,7 +280,6 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
       o.receiveShadow = true;
     });
 
-  // Bases de datos: el clásico cilindro apilado.
   const db = new THREE.Group();
   for (let k = 0; k < 3; k++) {
     db.add(place(new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 1.25, 28), M.body2), 0, 0.95 + k * 1.45, 0));
@@ -306,7 +292,6 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
   labels.push({ text: "Bases de datos", anchor: new THREE.Vector3(-25, 6, -8), station: "extract" });
   addPipe([new THREE.Vector3(-24.4, 0.9, -6.6), new THREE.Vector3(-23.6, 0.9, -3.8)]);
 
-  // APIs: rack de servidores con luces.
   const rack = new THREE.Group();
   rack.add(place(rbox(2.2, 4, 1.7, M.body, 0.12), 0, 2.3, 0));
   for (let k = 0; k < 5; k++) {
@@ -317,7 +302,6 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
   labels.push({ text: "APIs", anchor: new THREE.Vector3(-20.6, 5.4, -9), station: "extract" });
   addPipe([new THREE.Vector3(-20.2, 0.9, -7.9), new THREE.Vector3(-20.6, 0.9, -4.2)]);
 
-  // Archivos: pila de hojas desordenada.
   const files = new THREE.Group();
   for (let k = 0; k < 7; k++) {
     const sheet = place(rbox(2.2, 0.18, 1.6, k % 2 ? M.cream : M.trim, 0.04), 0, 0.42 + k * 0.2, 0);
@@ -329,7 +313,6 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
   labels.push({ text: "Archivos", anchor: new THREE.Vector3(-17.2, 3, -11.2), station: "extract" });
   addPipe([new THREE.Vector3(-17.4, 0.9, -10), new THREE.Vector3(-18.6, 0.9, -4.2)]);
 
-  // Nube: flota y deja caer datos por su tubería.
   const cloud = new THREE.Group();
   [
     [0, 0, 0, 1.1],
@@ -342,7 +325,6 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
   labels.push({ text: "Nube", anchor: new THREE.Vector3(-29.6, 8, -6.5), station: "extract" });
   addPipe([new THREE.Vector3(-29.6, 5.4, -6.5), new THREE.Vector3(-29.2, 1, -5.2), new THREE.Vector3(-25.5, 0.9, -3.4)]);
 
-  // Web: antena con baliza.
   const mast = new THREE.Group();
   const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.2, 7, 8), M.trim);
   pole.position.y = 3.8;
@@ -360,7 +342,6 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
   addPipe([new THREE.Vector3(-28.8, 0.9, -1.1), new THREE.Vector3(-24.5, 0.9, -1.4)]);
   addHit("extract", 17, 9, 11, -23.5, 3.5, -5.5);
 
-  // Pulsos de datos viajando por las tuberías.
   const pulseGeo = new THREE.SphereGeometry(0.17, 10, 8);
   const pulses = pipeCurves.flatMap((curve, i) =>
     [0, 0.33, 0.66].map((o) => {
@@ -464,7 +445,6 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
   addHit("serve", 6, 8, 6, 23.5, 3, 0);
   labels.push({ text: "Fabio", anchor: new THREE.Vector3(20.6, 5.2, 3.4), station: "serve" });
 
-  // Fabio: sombrero negro, gafas, camiseta negra (como en su foto).
   const fabio = new THREE.Group();
   const head = place(new THREE.Mesh(new THREE.SphereGeometry(0.3, 18, 14), M.skin), 0, 1.86, 0);
   const armR = place(rbox(0.2, 0.7, 0.22, M.ink, 0.08), 0.5, 1.12, 0);
@@ -486,7 +466,6 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
   fabio.rotation.y = Math.PI * 0.25;
   fabio.scale.setScalar(1.8);
   scene.add(place(fabio, 20.6, 0.3, 3.4));
-  // Círculo de luz a sus pies: el personaje se lee aunque la escena sea oscura.
   const spot = new THREE.Mesh(
     new THREE.RingGeometry(1.1, 1.35, 40),
     new THREE.MeshBasicMaterial({ color: PAL.amber, transparent: true, opacity: 0.6 }),
@@ -527,7 +506,6 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
 
   // ---- Estado ----
   let time = 0;
-  let speed = opts.animate ? 0 : 1;
   let power = opts.animate ? 0 : 1;
   let hover: StationId | null = null;
   const glowLevel: Record<StationId, number> = { extract: 0, transform: 0, validate: 0, load: 0, serve: 0 };
@@ -546,8 +524,7 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
   const updateCrates = () => {
     let gateHeat = 0;
     crateData.forEach((c, i) => {
-      const x = BELT_START + ((time * 2.1 * speed + c.u * beltL) % beltL);
-      // Una caja que cruza la puerta del almacén suma un bloque a las torres.
+      const x = BELT_START + ((time * 2.1 * power + c.u * beltL) % beltL);
       if (opts.animate && c.prevX < BELT_END - 0.4 && x >= BELT_END - 0.4) {
         loaded = loaded >= towerTotal ? Math.floor(towerTotal * 0.35) : loaded + 1;
         updateTowers();
@@ -555,7 +532,7 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
       c.prevX = x;
       const raw = x < MACHINE_IN;
       let s = raw ? 1 : x < MACHINE_OUT ? 0.0001 : 0.78;
-      if (x > BELT_END - 0.3) s = 0.0001; // dentro del almacén ya no se ven
+      if (x > BELT_END - 0.3) s = 0.0001;
       const sx = raw ? c.sx : s;
       const sy = raw ? c.sy : s;
       const sz = raw ? c.sz : s;
@@ -574,8 +551,7 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
 
   const updateGlows = () => {
     STATIONS.forEach((id, i) => {
-      // El encendido recorre la planta de izquierda a derecha.
-      const on = Math.min(1, Math.max(0, power * 5 - i));
+      const on = THREE.MathUtils.clamp(power * 5 - i, 0, 1);
       const target = on * (hover === id ? 3.2 : 1.4);
       glowLevel[id] += (target - glowLevel[id]) * 0.18;
       stationGlows[id].emissiveIntensity = glowLevel[id];
@@ -585,51 +561,27 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
   const tmp = new THREE.Vector3();
   const ray = new THREE.Raycaster();
   const ndc = new THREE.Vector2();
-  let travel = 0; // solo el último viaje de cámara mueve el rig
   const api: Refinery = {
     labels,
     goTo(view, duration) {
-      const v = VIEWS[view];
-      const id = ++travel;
-      if (duration <= 0) {
-        Object.assign(rig, v);
-        return;
-      }
-      const from = { ...rig };
-      const start = performance.now();
-      const step = () => {
-        if (id !== travel) return;
-        const k = Math.min(1, (performance.now() - start) / (duration * 1000));
-        const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
-        rig.x = from.x + (v.x - from.x) * e;
-        rig.y = from.y + (v.y - from.y) * e;
-        rig.z = from.z + (v.z - from.z) * e;
-        rig.zoom = from.zoom + (v.zoom - from.zoom) * e;
-        rig.shift = from.shift + (v.shift - from.shift) * e;
-        if (k < 1) requestAnimationFrame(step);
-      };
-      requestAnimationFrame(step);
+      gsap.to(rig, { ...VIEWS[view], duration, ease: "power2.inOut", overwrite: true });
     },
     frame(dt) {
       if (opts.animate) {
         time += dt;
-        gearA.rotation.z -= dt * 1.1 * speed;
-        gearB.rotation.z += dt * 1.72 * speed;
-        beltTex.offset.x -= (dt * 2.1 * speed) / 1.1;
-        pulses.forEach((p) => {
-          p.m.position.copy(p.curve.getPointAt((time * 0.32 * speed + p.o) % 1));
-          p.m.visible = speed > 0.05;
-        });
+        gearA.rotation.z -= dt * 1.1 * power;
+        gearB.rotation.z += dt * 1.72 * power;
+        beltTex.offset.x -= (dt * 2.1 * power) / 1.1;
         dish.rotation.z = Math.sin(time * 0.6) * 0.25;
         cloud.position.y = 6.2 + Math.sin(time * 0.8) * 0.18;
         fabio.rotation.y = Math.PI * 0.25 + Math.sin(time * 0.7) * 0.12;
         head.position.y = 1.86 + Math.sin(time * 2.2) * 0.012;
         armR.rotation.x = hover === "serve" ? -2.4 + Math.sin(time * 9) * 0.35 : 0;
-      } else {
-        pulses.forEach((p) => {
-          p.m.position.copy(p.curve.getPointAt(p.o % 1));
-        });
       }
+      pulses.forEach((p) => {
+        p.curve.getPointAt((time * 0.32 * power + p.o) % 1, p.m.position);
+        p.m.visible = power > 0.05;
+      });
       pointer.sx += (pointer.x - pointer.sx) * 0.06;
       pointer.sy += (pointer.y - pointer.sy) * 0.06;
       updateCrates();
@@ -653,28 +605,19 @@ export function createRefinery(canvas: HTMLCanvasElement, opts: { animate: boole
     pick(nx, ny) {
       ndc.set(nx, ny);
       ray.setFromCamera(ndc, camera);
-      const hits = ray.intersectObjects(
-        hit.map((h) => h.mesh),
-        false,
-      );
-      return hits.length ? (hit.find((h) => h.mesh === hits[0].object)?.id ?? null) : null;
+      return ray.intersectObjects(hit, false)[0]?.object.userData.id ?? null;
     },
     setHover(id) {
       hover = id;
     },
     setPower(v) {
       power = v;
-      speed = v;
     },
     project(v, out) {
       tmp.copy(v).project(camera);
       out.x = (tmp.x + 1) / 2;
       out.y = (1 - tmp.y) / 2;
       out.visible = tmp.z < 1 && out.x > -0.05 && out.x < 1.05 && out.y > -0.05 && out.y < 1.05;
-    },
-    dispose() {
-      renderer.dispose();
-      scene.traverse((o) => (o as THREE.Mesh).geometry?.dispose?.());
     },
   };
 

@@ -89,7 +89,6 @@ async function initPlant() {
   try {
     plant = createRefinery(canvas, { animate: motion, lowPower });
   } catch {
-    root.classList.add("no-webgl"); // sin WebGL: queda el fondo y el texto
     return;
   }
 
@@ -97,7 +96,6 @@ async function initPlant() {
   resize();
   window.addEventListener("resize", resize);
 
-  // Etiquetas que siguen a cada máquina, traducidas al idioma de la página.
   let dict: Record<string, string> = {};
   try {
     dict = JSON.parse(canvas.dataset.labels ?? "{}");
@@ -106,7 +104,7 @@ async function initPlant() {
     const el = document.createElement("span");
     el.className = "tag";
     el.textContent = dict[l.text] ?? l.text;
-    if (l.station) el.dataset.station = l.station;
+    el.dataset.station = l.station;
     tagLayer?.append(el);
     return el;
   });
@@ -119,7 +117,6 @@ async function initPlant() {
     });
   };
 
-  // Mientras experiencia y proyectos tapan la pantalla, la escena no se dibuja.
   let covered = false;
   const solids = document.querySelectorAll<HTMLElement>("[data-solid]");
   if (solids.length) {
@@ -147,7 +144,6 @@ async function initPlant() {
   canvas.addEventListener("webglcontextlost", () => setLost(true));
   canvas.addEventListener("webglcontextrestored", () => setLost(false));
 
-  // Un solo bucle: el ticker de GSAP.
   gsap.ticker.add((_time, deltaMs) => {
     if (covered || lost) return;
     plant.frame(Math.min(deltaMs, 50) / 1000);
@@ -156,7 +152,6 @@ async function initPlant() {
 
   canvas.classList.add("is-ready");
 
-  // Encendido de la planta.
   if (motion) {
     const power = { v: 0 };
     gsap.to(power, {
@@ -176,7 +171,6 @@ async function initPlant() {
     root.classList.add("plant-on");
   }
 
-  // Cursor: paralaje, máquina bajo el puntero y clic para ir a su capítulo.
   const ndc = (e: PointerEvent | MouseEvent) => ({
     x: (e.clientX / window.innerWidth) * 2 - 1,
     y: -(e.clientY / window.innerHeight) * 2 + 1,
@@ -202,7 +196,6 @@ async function initPlant() {
     if (target) target.scrollIntoView({ behavior: motion ? "smooth" : "auto", block: "start" });
   });
 
-  // Capítulos: la cámara viaja a la estación de cada sección.
   document.querySelectorAll<HTMLElement>("[data-view]").forEach((section) => {
     const view = section.dataset.view as ViewId;
     ScrollTrigger.create({
@@ -219,6 +212,5 @@ async function initPlant() {
 }
 
 initPage();
-// Después del primer pintado: el texto no espera a WebGL.
 if ("requestIdleCallback" in window) requestIdleCallback(() => initPlant(), { timeout: 600 });
 else setTimeout(initPlant, 60);

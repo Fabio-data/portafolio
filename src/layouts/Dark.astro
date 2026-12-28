@@ -9,19 +9,14 @@ interface Props {
   lang: Lang;
   title: string;
   description: string;
-  /** Ruta de esta misma página en cada idioma (selector ES/EN, hreflang). */
   paths: Record<Lang, string>;
-  /** Home con planta 3D: anclas locales e indicador de encendido. */
   home?: boolean;
-  /** Sección del menú marcada como actual en páginas internas. */
   current?: string;
-  bodyClass?: string;
 }
-const { lang, title, description, paths, home = false, current, bodyClass } = Astro.props;
+const { lang, title, description, paths, home = false, current } = Astro.props;
 const t = ui[lang];
 const S = sections[lang];
 const base = home ? "" : `/${lang}/`;
-// URL absolutas (hreflang, canonical, og) solo cuando hay dominio configurado en astro.config.
 const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : null);
 ---
 
@@ -53,7 +48,7 @@ const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : null);
     <Font cssVariable="--font-sans" preload />
     <Font cssVariable="--font-mono" preload />
   </head>
-  <body class={bodyClass}>
+  <body class={home ? "is-home" : undefined}>
     <a class="skip" href="#main">{t.skip}</a>
     <slot name="before" />
 

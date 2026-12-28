@@ -144,20 +144,18 @@ const metrics = [
 </Dark>
 
 <script>
-  import { gsap } from "gsap";
-  import { ScrollTrigger } from "gsap/ScrollTrigger";
-  gsap.registerPlugin(ScrollTrigger);
   if (document.documentElement.classList.contains("motion")) {
-    gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((el) => {
-      gsap.from(el, {
-        y: 24,
-        autoAlpha: 0,
-        duration: 0.9,
-        ease: "expo.out",
-        clearProps: "transform,opacity,visibility",
-        scrollTrigger: { trigger: el, start: "top 85%", once: true },
-      });
+    const vigia = new IntersectionObserver((entradas) => {
+      for (const { isIntersecting, target } of entradas) {
+        if (!isIntersecting) continue;
+        vigia.unobserve(target);
+        target.animate(
+          { opacity: [0, 1], transform: ["translateY(24px)", "none"] },
+          { duration: 900, easing: "cubic-bezier(0.16, 1, 0.3, 1)" },
+        );
+      }
     });
+    document.querySelectorAll("[data-reveal]").forEach((el) => vigia.observe(el));
   }
 </script>
 
@@ -430,7 +428,6 @@ const metrics = [
   }
 
   @media (min-width: 1080px) {
-    /* Título a la izquierda, captura real a la derecha, inclinada como una ficha sobre la mesa. */
     .case-top {
       display: grid;
       grid-template-columns: 1.05fr 1fr;
@@ -454,7 +451,6 @@ const metrics = [
     .steps {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
-    /* Flechas entre tareas, como en un DAG. */
     .steps li:not(:last-child)::after {
       content: "→";
       position: absolute;

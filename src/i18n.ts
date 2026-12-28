@@ -78,11 +78,11 @@ export const tour: { id: "extract" | "transform" | "validate" | "load"; station:
 
 /* ---------- Perfil ---------- */
 
-export const stack: { label: T; items: string[] }[] = [
-  { label: { es: "Ingeniería de datos", en: "Data engineering" }, items: ["Python", "SQL", "Airflow", "dbt", "DuckDB", "ETL", "APIs", "Web scraping"] },
-  { label: { es: "Plataformas", en: "Platforms" }, items: ["Google Cloud", "Microsoft Fabric", "GitHub Actions", "SAP", "SharePoint"] },
-  { label: { es: "Automatización", en: "Automation" }, items: ["n8n", "Power Automate", "Bots"] },
-  { label: { es: "Análisis y BI", en: "Analytics & BI" }, items: ["Power BI", "Looker Studio", "Pandas", "scikit-learn", "LightGBM"] },
+export const stack = [
+  "Python", "SQL", "Airflow", "dbt", "DuckDB", "ETL", "APIs", "Web scraping",
+  "Google Cloud", "Microsoft Fabric", "GitHub Actions", "SAP", "SharePoint",
+  "n8n", "Power Automate", "Bots",
+  "Power BI", "Looker Studio", "Pandas", "scikit-learn", "LightGBM",
 ];
 
 /* ---------- Experiencia ---------- */
@@ -181,7 +181,7 @@ export const education: { title: T; place: string; when: T }[] = [
 export const metrics: Record<string, { value: number; suffix: string; label: T }> = {
   Conconcreto: { value: 160, suffix: "+", label: { es: "DAGs en Airflow, en equipo", en: "Airflow DAGs, team effort" } },
   Sodexo: { value: 1000, suffix: "+", label: { es: "informes de Power BI", en: "Power BI reports" } },
-  "Saferite Solutions": { value: 300, suffix: "+", label: { es: "páginas scrapeadas", en: "pages scraped" } },
+  "Saferite Solutions": { value: 300, suffix: "+", label: { es: "páginas con scraping", en: "pages scraped" } },
 };
 
 /* ---------- Caso: modelo de desistimiento ---------- */
@@ -201,8 +201,8 @@ export const caseModel = {
   } as T,
   headline: { value: "7/10", label: { es: "desistimientos detectados", en: "drop-offs caught" } as T },
   result: {
-    es: "Con un umbral de 0,30 detecta 7 de cada 10 clientes que desisten (recall 0,72), con una precisión de 0,49: de cada dos alertas, una es real.",
-    en: "At a 0.30 threshold it catches 7 out of 10 customers who drop off (recall 0.72), with 0.49 precision: one in every two alerts is real.",
+    es: "Con un umbral de 0,30 detecta 7 de cada 10 clientes que desisten. A cambio, marca a más de la mitad (54 %), y solo una de cada dos alertas es real.",
+    en: "At a 0.30 threshold it catches 7 out of 10 customers who drop off. The cost: it flags more than half of them all (54%), and only one in two alerts is real.",
   } as T,
   facts: [
     { k: { es: "solicitudes", en: "applications" } as T, v: { es: "33.668", en: "33,668" } as T },
@@ -210,7 +210,6 @@ export const caseModel = {
     { k: { es: "umbral", en: "threshold" } as T, v: { es: "0,30", en: "0.30" } as T },
     { k: { es: "recall", en: "recall" } as T, v: { es: "0,72", en: "0.72" } as T },
   ],
-  // Conjunto de test. Fuente: metrics.json del repositorio.
   models: [
     { name: { es: "Dummy (clase mayoritaria)", en: "Dummy (majority class)" } as T, roc: 0.5, pr: 0.36, f1: 0 },
     { name: { es: "Regresión logística", en: "Logistic regression" } as T, roc: 0.63, pr: 0.48, f1: 0.52 },
@@ -219,15 +218,13 @@ export const caseModel = {
   ],
   steps: [
     {
-      id: "prepare",
       title: { es: "Preparación", en: "Preparation" } as T,
       text: {
-        es: "Solo solicitudes con estado final; fuera identificadores y género; edades imposibles anuladas; cuatro variables de negocio (capacidad de pago, endeudamiento, solicitud/ingreso, estrés financiero). La app usa la misma función: entrenamiento y predicción no pueden divergir.",
-        en: "Only applications with a final status; identifiers and gender dropped; impossible ages nulled; four business features (repayment capacity, debt load, request/income, financial stress). The app uses the same function, so training and prediction cannot drift apart.",
+        es: "Uso solo solicitudes con estado final, quito los identificadores y el género, y anulo las edades imposibles. Después calculo cuatro variables: capacidad de pago, endeudamiento, solicitud sobre ingreso y estrés financiero. La app usa la misma función que el entrenamiento.",
+        en: "I keep only applications with a final status, drop identifiers and gender, and null impossible ages. Then I compute four features: repayment capacity, debt load, request over income and financial stress. The app uses the same function as training.",
       } as T,
     },
     {
-      id: "train",
       title: { es: "Modelado", en: "Modelling" } as T,
       text: {
         es: "Pipeline con imputación y One-Hot, LightGBM con scale_pos_weight para el desbalance y RandomizedSearchCV optimizando PR-AUC.",
@@ -235,15 +232,13 @@ export const caseModel = {
       } as T,
     },
     {
-      id: "calibrate",
       title: { es: "Calibración y umbral", en: "Calibration & threshold" } as T,
       text: {
-        es: "Calibración isotónica con validación cruzada sobre train; umbral elegido por F1 en validación y evaluado una sola vez en test. Cada decisión usa datos que el paso anterior no vio.",
-        en: "Isotonic calibration with cross-validation on train; threshold picked by F1 on validation and evaluated once on test. Every decision uses data the previous step never saw.",
+        es: "Calibración isotónica con validación cruzada sobre train; el umbral lo elijo por F1 en validación, con datos que el modelo no vio, y lo evalúo una sola vez en test.",
+        en: "Isotonic calibration with cross-validation on train; I pick the threshold by F1 on validation, with data the model never saw, and evaluate it once on test.",
       } as T,
     },
     {
-      id: "explain",
       title: { es: "Interpretabilidad", en: "Interpretability" } as T,
       text: {
         es: "Importancia de variables y SHAP, publicados en el informe de Quarto.",
@@ -252,8 +247,8 @@ export const caseModel = {
     },
   ],
   honest: {
-    es: "La capacidad discriminativa es moderada (ROC-AUC 0,72) y el dataset limita el techo. El valor frente a los baselines es claro (PR-AUC de 0,48 a 0,62) y las probabilidades están calibradas, así que el porcentaje que muestra la app se puede leer como tal. Es un punto de partida sólido y reproducible, no un modelo de producción.",
-    en: "Discriminative power is moderate (ROC-AUC 0.72) and the dataset caps the ceiling. The gain over the baselines is clear (PR-AUC from 0.48 to 0.62) and probabilities are calibrated, so the percentage the app shows can be read as one. A solid, reproducible starting point, not a production model.",
+    es: "El modelo distingue a medias quién va a desistir (ROC-AUC 0,72), aunque mejora a la regresión logística (PR-AUC de 0,48 a 0,62). El porcentaje sí es confiable: en el test, entre los clientes a los que les da cerca de 60 %, desiste cerca del 60 %. Es un ejercicio que cualquiera puede repetir, no un modelo de producción.",
+    en: "The model is only fair at telling who will drop off (ROC-AUC 0.72), though it beats logistic regression (PR-AUC from 0.48 to 0.62). The percentage can be trusted: on the test set, among customers scored around 60%, about 60% drop off. It is an exercise anyone can re-run, not a production model.",
   } as T,
   limits: {
     es: [
@@ -277,7 +272,6 @@ export const caseModel = {
 
 const observatorio = "https://fabio-data.github.io/observatorio-datos-abiertos/";
 
-// Cifras de la primera foto (15 de diciembre de 2026); el informe en vivo las renueva cada día.
 export const caseObservatorio = {
   path: { es: "/es/proyectos/observatorio-datos-abiertos/", en: "/en/projects/open-data-observatory/" } as T,
   title: { es: "Observatorio de datos abiertos", en: "Open data observatory" } as T,
@@ -293,8 +287,8 @@ export const caseObservatorio = {
   } as T,
   headline: { value: "8/10", label: { es: "conjuntos públicos atrasados", en: "public datasets overdue" } as T },
   result: {
-    es: "6.815 de 8.493 conjuntos van atrasados. El que más visitas tiene, casos de COVID-19, promete actualizarse a diario y lleva 1.062 días quieto.",
-    en: "6,815 of 8,493 datasets are overdue. The one with the most views, COVID-19 cases, promises daily updates and has sat still for 1,062 days.",
+    es: "6.815 de 8.493 conjuntos van atrasados. De los atrasados, el más consultado es el de casos de COVID-19: promete actualizarse a diario y lleva 1.062 días quieto.",
+    en: "6,815 of 8,493 datasets are overdue. The most viewed of the overdue ones, COVID-19 cases, promises daily updates and has sat still for 1,062 days.",
   } as T,
   facts: [
     { k: { es: "conjuntos", en: "datasets" } as T, v: { es: "8.493", en: "8,493" } as T },
@@ -316,7 +310,6 @@ export const caseObservatorio = {
   },
   steps: [
     {
-      id: "ingest",
       title: { es: "Ingesta", en: "Ingestion" } as T,
       text: {
         es: "Una sola llamada a la API de Socrata trae el catálogo completo. La foto del día se guarda en Parquet dentro del repositorio antes de correr nada más: si algo falla después, el día no se pierde.",
@@ -324,7 +317,6 @@ export const caseObservatorio = {
       } as T,
     },
     {
-      id: "model",
       title: { es: "Modelos", en: "Models" } as T,
       text: {
         es: "dbt sobre DuckDB: las fotos pasan por staging, el plazo de cada frecuencia vive en un seed y estado_conjuntos decide quién está al día. Las pruebas de dbt corren en cada push.",
@@ -332,7 +324,6 @@ export const caseObservatorio = {
       } as T,
     },
     {
-      id: "history",
       title: { es: "Historial", en: "History" } as T,
       text: {
         es: "Cada foto se compara con la anterior: cambios_columnas registra qué conjuntos agregaron o quitaron columnas, un cambio que rompe en silencio los análisis de quien los usa.",
@@ -340,7 +331,6 @@ export const caseObservatorio = {
       } as T,
     },
     {
-      id: "publish",
       title: { es: "Publicación", en: "Publishing" } as T,
       text: {
         es: "pagina.py arma un informe estático con una cuadrícula de todos los conjuntos, un gráfico por frecuencia y un buscador. GitHub Actions lo corre una vez al día y lo publica en GitHub Pages.",
@@ -376,7 +366,6 @@ export const caseObservatorio = {
 
 const homicidios = "https://fabio-data.github.io/un-homicidio-tres-cifras/";
 
-// Cifras de las publicaciones disponibles en diciembre de 2026; la página en vivo se revisa cada mes.
 export const caseHomicidios = {
   path: { es: "/es/proyectos/un-homicidio-tres-cifras/", en: "/en/projects/one-homicide-three-counts/" } as T,
   title: { es: "Un homicidio, tres cifras", en: "One homicide, three counts" } as T,
@@ -415,7 +404,6 @@ export const caseHomicidios = {
   },
   steps: [
     {
-      id: "ingest",
       title: { es: "Ingesta", en: "Ingestion" } as T,
       text: {
         es: "Python y DuckDB leen las tres fuentes por la API de datos.gov.co y guardan una foto en Parquet por cada publicación. Repetir la descarga no duplica nada, y si la suma no coincide con el total del portal, falla.",
@@ -423,7 +411,6 @@ export const caseHomicidios = {
       } as T,
     },
     {
-      id: "reconcile",
       title: { es: "Conciliación", en: "Reconciliation" } as T,
       text: {
         es: "dbt lleva todo a los mismos códigos de departamento y compara las fuentes de dos en dos. Las pruebas unitarias cubren la tolerancia y la limpieza de códigos; otra prueba revisa que no se pierda ninguna víctima.",
@@ -431,7 +418,6 @@ export const caseHomicidios = {
       } as T,
     },
     {
-      id: "orchestrate",
       title: { es: "Orquestación", en: "Orchestration" } as T,
       text: {
         es: "Un DAG de Airflow 3 descarga las fuentes en paralelo y después concilia. Reintenta la red, pero no las pruebas de datos. Se levanta con Docker, y cada push comprueba que el DAG carga.",
@@ -439,7 +425,6 @@ export const caseHomicidios = {
       } as T,
     },
     {
-      id: "publish",
       title: { es: "Publicación", en: "Publishing" } as T,
       text: {
         es: "GitHub Actions corre cada mes los mismos comandos que el DAG y publica la página en GitHub Pages. Así no hay que pagar un Airflow encendido todo el día.",
@@ -471,7 +456,6 @@ export const caseHomicidios = {
   ],
 };
 
-// Orden de la sección de proyectos: el más reciente primero.
 export const cases = [caseHomicidios, caseObservatorio, caseModel];
 
 /* ---------- Textos de interfaz ---------- */
@@ -496,11 +480,11 @@ export const ui = {
     copied: "Copiado",
     caseBack: "Volver a proyectos",
     caseResult: "Resultado",
-    caseCompare: "Contra los baselines",
+    caseCompare: "Comparado con modelos más simples",
     caseCompareNote: "Conjunto de test. Más alto es mejor.",
     caseModel: "Modelo",
     caseHow: "Cómo está hecho",
-    caseHonest: "Lectura honesta",
+    caseHonest: "Cómo leer estas cifras",
     caseLimits: "Limitaciones",
     caseStack: "Stack",
   },
@@ -523,11 +507,11 @@ export const ui = {
     copied: "Copied",
     caseBack: "Back to projects",
     caseResult: "Result",
-    caseCompare: "Against the baselines",
+    caseCompare: "Compared with simpler models",
     caseCompareNote: "Test set. Higher is better.",
     caseModel: "Model",
     caseHow: "How it's built",
-    caseHonest: "Honest reading",
+    caseHonest: "How to read these figures",
     caseLimits: "Limitations",
     caseStack: "Stack",
   },
