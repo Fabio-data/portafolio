@@ -367,6 +367,7 @@ export const caseObservatorio = {
 /* ---------- Caso: un homicidio, tres cifras ---------- */
 
 const homicidios = "https://fabio-data.github.io/un-homicidio-tres-cifras/";
+const contratos = "https://fabio-data.github.io/contratos-que-cambian/";
 
 export const caseHomicidios = {
   path: { es: "/es/proyectos/un-homicidio-tres-cifras/", en: "/en/projects/one-homicide-three-counts/" } as T,
@@ -467,8 +468,8 @@ export const caseContratos = {
   kind: { es: "Proyecto · ingeniería de datos", en: "Project · data engineering" } as T,
   shot: conShot,
   shotAlt: {
-    es: "Portada del proyecto: el título «Contratos que cambian» y el porcentaje de contratos firmados de enero a marzo que tiene días añadidos: 5,9 % en 2024, 14,8 % en 2025 y 36,2 % en 2026.",
-    en: "Project cover, in Spanish: the title “Contratos que cambian” and the share of contracts signed from January to March that have added days: 5.9% in 2024, 14.8% in 2025 and 36.2% in 2026.",
+    es: "Portada de la página: el título «Contratos que cambian» y el porcentaje de contratos firmados de enero a marzo que tiene días añadidos: 5,9 % en 2024, 14,8 % en 2025 y 36,2 % en 2026.",
+    en: "Page cover, in Spanish: the title “Contratos que cambian” and the share of contracts signed from January to March that have added days: 5.9% in 2024, 14.8% in 2025 and 36.2% in 2026.",
   } as T,
   summary: {
     es: "SECOP II muestra cómo está cada contrato público hoy, pero no siempre qué decía ayer. Este pipeline toma una foto diaria de los contratos de Antioquia y guarda cada versión.",
@@ -479,8 +480,8 @@ export const caseContratos = {
     label: { es: "más contratos con días añadidos en 2026 que en 2024, en proporción", en: "the share of contracts with added days in 2026 versus 2024" } as T,
   },
   result: {
-    es: "Entre los contratos firmados de enero a marzo, los que tienen días añadidos pasaron de 5,9 % en 2024 a 36,2 % en 2026.",
-    en: "Among contracts signed from January to March, those with added days went from 5.9% in 2024 to 36.2% in 2026.",
+    es: "Entre los contratos firmados de enero a marzo, los que tienen días añadidos pasaron de 5,9 % en 2024 a 36,2 % en 2026. El porcentaje subió en 100 de las 107 entidades comparadas.",
+    en: "Among contracts signed from January to March, those with added days went from 5.9% in 2024 to 36.2% in 2026. The share rose in 100 of the 107 public bodies compared.",
   } as T,
   facts: [
     { k: { es: "contratos seguidos", en: "contracts tracked" } as T, v: { es: "542.225", en: "542,225" } as T },
@@ -529,14 +530,14 @@ export const caseContratos = {
       id: "operate",
       title: { es: "Operación", en: "Operations" } as T,
       text: {
-        es: "El job de Databricks se despliega desde el repositorio y dice cuántos contratos nuevos y cuántos cambios guardó. Las pruebas corren en Spark local en cada push.",
-        en: "The Databricks job is deployed from the repository and reports how many new contracts and changes it saved. Tests run on local Spark on every push.",
+        es: "El job de Databricks se despliega desde el repositorio y dice cuántos contratos nuevos y cuántos cambios guardó. Con un resumen de cada corrida, GitHub Actions actualiza la página. Las pruebas corren en Spark local en cada push.",
+        en: "The Databricks job is deployed from the repository and reports how many new contracts and changes it saved. GitHub Actions updates the page with a summary of each run. Tests run on local Spark on every push.",
       } as T,
     },
   ],
   honest: {
-    es: "Que un contrato cambie no significa que algo ande mal: es una señal para mirar, no una acusación. Tampoco sé todavía si ahora se prorroga más o si se registra mejor; el historial diario empezó el 27 de diciembre de 2026 y aún es corto para responderlo.",
-    en: "A contract changing doesn't mean something is wrong: it's a reason to look, not an accusation. I also don't know yet whether contracts are extended more often or just recorded better; the daily history began on 27 December 2026 and is still too short to tell.",
+    es: "Que un contrato cambie no significa que algo ande mal: es una señal para mirar, no una acusación. Las elecciones no bastan para explicar el salto: en enero de 2022 también se firmó mucho antes de votar, y solo el 6,1 % de esos contratos tiene días añadidos. Tampoco sé todavía si ahora se prorroga más o si se registra mejor; el historial diario empezó el 27 de diciembre de 2026 y aún es corto para responderlo.",
+    en: "A contract changing doesn't mean something is wrong: it's a reason to look, not an accusation. Elections alone don't explain the jump: January 2022 also saw a pre-election rush, and only 6.1% of those contracts have added days. I also don't know yet whether contracts are extended more often or just recorded better; the daily history began on 27 December 2026 and is still too short to tell.",
   } as T,
   limits: {
     es: [
@@ -552,8 +553,9 @@ export const caseContratos = {
   } as Record<Lang, string[]>,
   stack: ["Python", "PySpark", "Databricks", "Delta Lake", "DuckDB", "Parquet", "Socrata API", "GitHub Actions"],
   links: [
+    { label: { es: "Página en vivo", en: "Live page" } as T, href: contratos },
     { label: { es: "Código", en: "Code" } as T, href: "https://github.com/Fabio-data/contratos-que-cambian" },
-    { label: { es: "Fuente de datos", en: "Data source" } as T, href: "https://www.datos.gov.co/d/jbjy-vk9h" },
+    { label: { es: "Cambios en CSV", en: "Changes as CSV" } as T, href: `${contratos}cambios.csv` },
   ],
 };
 
