@@ -569,8 +569,8 @@ export const ui = {
     skip: "Saltar al contenido",
     profileTitle: "Empecé leyendo datos. Ahora los muevo.",
     profile: [
-      "Soy Fabio. Empecé analizando datos, así que sé qué necesita ver alguien cuando abre un tablero. Por eso cuido cómo llegan los datos hasta ahí.",
-      "Construyo pipelines con Airflow en Google Cloud y Microsoft Fabric, además de aplicaciones internas y automatizaciones. También estudio Análisis y Desarrollo de Software en el SENA.",
+      "Soy Fabio, ingeniero de datos. Empecé analizándolos, así que sé qué necesita ver alguien cuando abre un tablero. Por eso cuido cómo llegan los datos hasta ahí.",
+      "Construyo pipelines con Python, SQL, Airflow, PySpark, Databricks, dbt, Google Cloud y Microsoft Fabric, y automatizaciones con n8n y Power Automate. También estudio Análisis y Desarrollo de Software en el SENA.",
     ],
     photoAlt: "Fabio Marulanda, sentado en una mesa de madera al aire libre, con sombrero y gafas.",
     experienceTitle: "Dónde he trabajado.",
@@ -596,8 +596,8 @@ export const ui = {
     skip: "Skip to content",
     profileTitle: "I started out reading data. Now I move it.",
     profile: [
-      "I'm Fabio. I started out analysing data, so I know what someone needs to see when they open a dashboard. That's why I care about how the data gets there.",
-      "I build pipelines with Airflow on Google Cloud and Microsoft Fabric, plus internal applications and automations. I'm also studying Software Analysis and Development at SENA.",
+      "I'm Fabio, a data engineer. I started out analysing data, so I know what someone needs to see when they open a dashboard. That's why I care about how the data gets there.",
+      "I build pipelines with Python, SQL, Airflow, PySpark, Databricks, dbt, Google Cloud and Microsoft Fabric, and automations with n8n and Power Automate. I'm also studying Software Analysis and Development at SENA.",
     ],
     photoAlt: "Fabio Marulanda sitting at an outdoor wooden table, wearing a hat and glasses.",
     experienceTitle: "Where I've worked.",
