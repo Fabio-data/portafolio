@@ -471,22 +471,10 @@ li {
   color: var(--soft);
 }
 
-.face {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
 .face img {
-  flex: none;
-  max-width: none;
   width: 6rem;
   height: 6rem;
   object-fit: cover;
-}
-
-.face p {
-  max-width: 30ch;
 }
 
 .copy--wide {
