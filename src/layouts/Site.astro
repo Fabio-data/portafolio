@@ -1,0 +1,127 @@
+---
+import { Font } from "astro:assets";
+import "../styles/site.css";
+import { sections, site, ui, type Lang } from "../i18n";
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+  paths: Record<Lang, string>;
+  tone: string;
+  home?: boolean;
+  current?: string;
+}
+const { lang, title, description, paths, tone, home = false, current } = Astro.props;
+const t = ui[lang];
+const S = sections[lang];
+const base = home ? "" : `/${lang}/`;
+const abs = (p: string) => (Astro.site ? new URL(p, Astro.site).href : null);
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script is:inline>
+      {
+        const saved = localStorage.getItem("motion");
+        const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        document.documentElement.classList.toggle("motion", saved ? saved === "on" : !still);
+      }
+    </script>
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={site.fullName} />
+    <meta name="theme-color" content="#f6a21a" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {abs(paths.es) && <link rel="alternate" hreflang="es" href={abs(paths.es)} />}
+    {abs(paths.en) && <link rel="alternate" hreflang="en" href={abs(paths.en)} />}
+    {abs(paths.es) && <link rel="alternate" hreflang="x-default" href={abs(paths.es)} />}
+    {abs(paths[lang]) && <link rel="canonical" href={abs(paths[lang])} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={lang === "es" ? "es_CO" : "en_US"} />
+    {abs(paths[lang]) && <meta property="og:url" content={abs(paths[lang])} />}
+    {abs(`/og-${lang}.png`) && <meta property="og:image" content={abs(`/og-${lang}.png`)} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <Font cssVariable="--font-display" preload />
+    <Font cssVariable="--font-sans" preload />
+  </head>
+  <body>
+    <a class="skip" href="#main">{t.skip}</a>
+    <canvas class="grains" data-grains aria-hidden="true"></canvas>
+
+    <header class="top" data-tone={tone} data-top>
+      <a class="brand" href={home ? "#main" : `/${lang}/`}>{site.name}</a>
+      <nav class="pipe" aria-label={S.navLabel}>
+        {
+          S.labels.map((label, i) => (
+            <a href={`${base}#${S.ids[i]}`} data-nav={S.ids[i]} aria-current={current === S.ids[i] ? "location" : undefined} style={current === S.ids[i] ? "--p:1" : undefined}>
+              {label}
+            </a>
+          ))
+        }
+      </nav>
+      <div class="tools-top">
+        <button type="button" data-motion data-on={t.motionOn} data-off={t.motionOff}>{t.motionOff}</button>
+        <a href={paths.es} hreflang="es" lang="es" aria-label="Español" aria-current={lang === "es" ? "page" : undefined}>ES</a>
+        <a href={paths.en} hreflang="en" lang="en" aria-label="English" aria-current={lang === "en" ? "page" : undefined}>EN</a>
+      </div>
+    </header>
+
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+  </body>
+</html>
+
+<script>
+  import "../scripts/grains/main";
+
+  const root = document.documentElement;
+  const top = document.querySelector<HTMLElement>("[data-top]")!;
+  const tones = [...document.querySelectorAll<HTMLElement>("main [data-tone]")];
+  const links = [...document.querySelectorAll<HTMLElement>("[data-nav]")].map((link) => ({
+    link,
+    parts: [...document.querySelectorAll<HTMLElement>(`[data-nav-id="${link.dataset.nav}"]`)],
+  }));
+
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const line = top.offsetHeight / 2;
+    const under = tones.findLast((el) => el.getBoundingClientRect().top <= line);
+    const spans = links.map(({ parts }) =>
+      parts.length ? [parts[0].getBoundingClientRect().top, parts[parts.length - 1].getBoundingClientRect().bottom] : null,
+    );
+    top.dataset.tone = (under ?? tones[0]).dataset.tone;
+    const end = scrollY + innerHeight >= root.scrollHeight - 2;
+    links.forEach(({ link }, i) => {
+      const span = spans[i];
+      if (!span) return;
+      const progress = end ? 1 : Math.min(1, Math.max(0, (innerHeight * 0.5 - span[0]) / (span[1] - span[0])));
+      link.style.setProperty("--p", progress.toFixed(3));
+      if (progress > 0 && (progress < 1 || (end && i === links.length - 1))) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    });
+  };
+  const queue = () => {
+    if (!queued) requestAnimationFrame(update);
+    queued = true;
+  };
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", queue);
+  update();
+
+  const toggle = document.querySelector<HTMLButtonElement>("[data-motion]")!;
+  const label = () => (toggle.textContent = (root.classList.contains("motion") ? toggle.dataset.off : toggle.dataset.on)!);
+  toggle.addEventListener("click", () => {
+    localStorage.setItem("motion", root.classList.toggle("motion") ? "on" : "off");
+    root.dispatchEvent(new Event("motionchange"));
+    label();
+  });
+  label();
+</script>

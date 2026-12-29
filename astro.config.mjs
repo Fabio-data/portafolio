@@ -28,17 +28,17 @@ export default defineConfig({
       },
     },
     {
-      name: "Martian Mono",
-      cssVariable: "--font-mono",
+      name: "Anybody",
+      cssVariable: "--font-display",
       provider: fontProviders.local(),
-      fallbacks: ["ui-monospace", "monospace"],
+      fallbacks: ["Arial Narrow", "sans-serif"],
       options: {
         variants: [
           {
-            src: [fontsource("martian-mono", "martian-mono-latin-standard-normal.woff2")],
-            weight: "100 800",
+            src: [fontsource("anybody", "anybody-latin-standard-normal.woff2")],
+            weight: "100 900",
             style: "normal",
-            stretch: "75% 112.5%",
+            stretch: "50% 150%",
           },
         ],
       },

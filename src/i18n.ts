@@ -20,20 +20,16 @@ export const site = {
 
 /* ---------- Navegación del sitio (secciones de la home) ---------- */
 
-export const sections: Record<Lang, { ids: string[]; labels: string[]; navLabel: string; langLabel: string; power: string }> = {
+export const sections: Record<Lang, { ids: string[]; labels: string[]; navLabel: string }> = {
   es: {
-    ids: ["planta", "perfil", "experiencia", "proyectos", "contacto"],
-    labels: ["Qué hago", "Perfil", "Experiencia", "Proyectos", "Contacto"],
+    ids: ["planta", "proyectos", "perfil", "experiencia", "contacto"],
+    labels: ["Qué hago", "Proyectos", "Perfil", "Experiencia", "Contacto"],
     navLabel: "Secciones",
-    langLabel: "Idioma",
-    power: "planta",
   },
   en: {
-    ids: ["plant", "profile", "experience", "projects", "contact"],
-    labels: ["What I do", "Profile", "Experience", "Projects", "Contact"],
+    ids: ["plant", "projects", "profile", "experience", "contact"],
+    labels: ["What I do", "Projects", "Profile", "Experience", "Contact"],
     navLabel: "Sections",
-    langLabel: "Language",
-    power: "plant",
   },
 };
 
@@ -89,11 +85,13 @@ export const stack = [
 
 /* ---------- Experiencia ---------- */
 
-export const experience: { period: T; role: T; company: string; points: Record<Lang, string[]> }[] = [
+export const experience: { period: T; role: T; company: string; beat: string; key?: T; points: Record<Lang, string[]> }[] = [
   {
     period: { es: "2026-07 — hoy", en: "2026-07 — now" },
     role: { es: "Analista de Datos y Automatizaciones", en: "Data & Automation Analyst" },
     company: "Conconcreto",
+    beat: "conconcreto",
+    key: { es: "Un cubo es un DAG. Aquí hay 160.", en: "One cube is one DAG. Here are 160." },
     points: {
       es: [
         "Desarrollo y mantengo, con el equipo de datos, más de 160 DAGs en Airflow sobre GCP y Microsoft Fabric que integran SAP, servidores externos, APIs y aplicaciones internas.",
@@ -111,6 +109,8 @@ export const experience: { period: T; role: T; company: string; points: Record<L
     period: { es: "2026-02 — 2026-05", en: "2026-02 — 2026-05" },
     role: { es: "Analista de Datos y Big Data", en: "Data & Big Data Analyst" },
     company: "Sodexo",
+    beat: "sodexo",
+    key: { es: "Un cubo es un informe. Aquí hay 1.000.", en: "One cube is one report. Here are 1,000." },
     points: {
       es: [
         "Administré la plataforma de Power BI: más de 1.000 informes, su infraestructura y el gobierno de datos.",
@@ -128,6 +128,8 @@ export const experience: { period: T; role: T; company: string; points: Record<L
     period: { es: "2023-05 — 2026-01", en: "2023-05 — 2026-01" },
     role: { es: "Analista de Datos", en: "Data Analyst" },
     company: "Saferite Solutions",
+    beat: "saferite",
+    key: { es: "Un cubo es una página. Aquí hay 300.", en: "One cube is one page. Here are 300." },
     points: {
       es: [
         "Hice web scraping de más de 300 páginas de proveedores y competencia, con extracción recurrente y manejo de errores.",
@@ -145,6 +147,7 @@ export const experience: { period: T; role: T; company: string; points: Record<L
     period: { es: "2021-02 — 2023-01", en: "2021-02 — 2023-01" },
     role: { es: "Analista de Datos (prácticas)", en: "Data Analyst (internship)" },
     company: "Sievert S.A.S",
+    beat: "sievert",
     points: {
       es: [
         "Gestioné y estructuré bases de datos para control de calidad radiológica.",
@@ -201,6 +204,17 @@ export const caseModel = {
     es: "Predice qué clientes abandonarán su solicitud de crédito, para que el equipo comercial sepa a quién llamar antes de perderlo.",
     en: "Predicts which customers will abandon their credit application, so the sales team knows who to call before losing them.",
   } as T,
+  beat: "modelo",
+  tone: "pale",
+  flip: true,
+  key: {
+    es: "Un cubo es una solicitud del conjunto de prueba. Hay 6.734; en naranja, las que terminaron en desistimiento.",
+    en: "One cube is one application from the test set. There are 6,734; the orange ones ended in a drop-off.",
+  } as T,
+  marks: {
+    es: ["1.758\navisa\ny desiste", "695\nno avisa\ny desiste", "1.854\navisa\ny sigue", "2.427\nno avisa\ny sigue"],
+    en: ["1,758\nflagged, left", "695\nmissed, left", "1,854\nflagged, stayed", "2,427\nnot flagged, stayed"],
+  } as Record<Lang, string[]>,
   headline: { value: "7/10", label: { es: "desistimientos detectados", en: "drop-offs caught" } as T },
   result: {
     es: "Con un umbral de 0,30 detecta 7 de cada 10 clientes que desisten. A cambio, marca a más de la mitad (54 %), y solo una de cada dos alertas es real.",
@@ -264,8 +278,8 @@ export const caseModel = {
   } as Record<Lang, string[]>,
   stack: ["Python", "LightGBM", "scikit-learn", "Streamlit", "Quarto", "pytest", "GitHub Actions"],
   links: [
-    { label: { es: "Código", en: "Code" } as T, href: "https://github.com/Fabio-data/Modelo-Desistimiento-de-clientes" },
     { label: { es: "App en vivo", en: "Live app" } as T, href: "https://modelo-desistimiento-de-clientes-gvdkeqyvdkx8gyfinsabmx.streamlit.app/" },
+    { label: { es: "Código", en: "Code" } as T, href: "https://github.com/Fabio-data/Modelo-Desistimiento-de-clientes" },
     { label: { es: "Informe", en: "Report" } as T, href: "https://fabio-data.github.io/Modelo-Desistimiento-de-clientes/" },
   ],
 };
@@ -287,6 +301,14 @@ export const caseObservatorio = {
     es: "Revisa cada día el catálogo completo de datos.gov.co y cuenta cuántos conjuntos llevan más tiempo sin actualizarse del que promete su propia ficha.",
     en: "Every day it checks the full datos.gov.co catalogue and counts how many datasets have gone longer without an update than their own listing promises.",
   } as T,
+  beat: "observatorio",
+  tone: "blue",
+  flip: false,
+  key: {
+    es: "Un cubo es un conjunto de datos. Hay 8.493: cuanto más alto, más días sin cambios. En ámbar, los atrasados.",
+    en: "One cube is one dataset. There are 8,493: the higher it sits, the longer without changes. Amber means overdue.",
+  } as T,
+  marks: { es: ["actualizado hoy", "3.807 días sin cambios"], en: ["updated today", "3,807 days without changes"] } as Record<Lang, string[]>,
   headline: { value: "8/10", label: { es: "conjuntos públicos atrasados", en: "public datasets overdue" } as T },
   result: {
     es: "6.815 de 8.493 conjuntos van atrasados. De los atrasados, el más consultado es el de casos de COVID-19: promete actualizarse a diario y lleva 1.062 días quieto.",
@@ -382,6 +404,14 @@ export const caseHomicidios = {
     es: "Tres entidades públicas cuentan los homicidios de Colombia y no coinciden. Este pipeline las concilia y muestra en qué años y departamentos no cuadran.",
     en: "Three public bodies count Colombia's homicides and they don't agree. This pipeline reconciles them and shows the years and departments where they don't match.",
   } as T,
+  beat: "homicidios",
+  tone: "grave",
+  flip: true,
+  key: {
+    es: "Un cubo es una víctima en la cifra de Medicina Legal para 2024. En ámbar, las 725 que separan su total del de la Fiscalía.",
+    en: "One cube is one victim in the forensic institute's 2024 count. In amber, the 725 between its total and the prosecutor's.",
+  } as T,
+  marks: { es: ["Fiscalía: 13.296", "Medicina Legal: 14.021"], en: ["Prosecutor: 13,296", "Forensic institute: 14,021"] } as Record<Lang, string[]>,
   headline: { value: "725", label: { es: "víctimas de diferencia en 2024", en: "victims apart in 2024" } as T },
   result: {
     es: "En 2022, Medicina Legal pasó de ser la fuente que menos homicidios contaba a ser la que más. No encontré un documento público que lo explique.",
@@ -475,6 +505,17 @@ export const caseContratos = {
     es: "SECOP II muestra cómo está cada contrato público hoy, pero no siempre qué decía ayer. Este pipeline toma una foto diaria de los contratos de Antioquia y guarda cada versión.",
     en: "Colombia's procurement platform, SECOP II, shows each public contract as it is today, but not always what it said yesterday. This pipeline takes a daily snapshot of Antioquia's contracts and keeps every version.",
   } as T,
+  beat: "contratos",
+  tone: "pale",
+  flip: false,
+  key: {
+    es: "Un cubo son 20 contratos firmados de enero a marzo. En naranja, los que tienen días añadidos.",
+    en: "One cube is 20 contracts signed from January to March. Orange means days were added.",
+  } as T,
+  marks: {
+    es: ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"],
+    en: ["2019", "2020", "2021", "2022", "2023", "2024", "2025", "2026"],
+  } as Record<Lang, string[]>,
   headline: {
     value: "6×",
     label: { es: "más contratos con días añadidos en 2026 que en 2024, en proporción", en: "the share of contracts with added days in 2026 versus 2024" } as T,
@@ -569,6 +610,19 @@ export const ui = {
     description:
       "Ingeniero de datos en Medellín: pipelines con Airflow, automatizaciones con n8n y Power Automate, y análisis con Power BI. Datos que fluyen.",
     skip: "Saltar al contenido",
+    role: "ingeniero de datos",
+    heroA: "Datos que",
+    heroB: "fluyen.",
+    heroLead: "Convierto datos en desorden en datos que se pueden usar. Aquí los cubos acaban siendo datos reales.",
+    projectsCta: "Ver proyectos",
+    contactCta: "Escríbeme",
+    projectsTitle: "Proyectos",
+    toolsTitle: "Herramientas",
+    educationTitle: "Formación",
+    photoKey: "Mi retrato, con los mismos cubos. A más sombra, cubo más grande.",
+    motionOn: "Animar",
+    motionOff: "Pausar",
+    caseNext: "Siguiente proyecto",
     profileTitle: "Empecé leyendo datos. Ahora los muevo.",
     profile: [
       "Soy Fabio, ingeniero de datos. Empecé analizándolos, así que sé qué necesita ver alguien cuando abre un tablero. Por eso cuido cómo llegan los datos hasta ahí.",
@@ -596,6 +650,19 @@ export const ui = {
     description:
       "Data engineer in Medellín: Airflow pipelines, automation with n8n and Power Automate, and analytics with Power BI. Data that flows.",
     skip: "Skip to content",
+    role: "data engineer",
+    heroA: "Data that",
+    heroB: "flows.",
+    heroLead: "I turn messy data into data you can use. Here, the cubes end up being real data.",
+    projectsCta: "See projects",
+    contactCta: "Write to me",
+    projectsTitle: "Projects",
+    toolsTitle: "Tools",
+    educationTitle: "Education",
+    photoKey: "My portrait, in the same cubes. Darker areas get bigger cubes.",
+    motionOn: "Animate",
+    motionOff: "Pause",
+    caseNext: "Next project",
     profileTitle: "I started out reading data. Now I move it.",
     profile: [
       "I'm Fabio, a data engineer. I started out analysing data, so I know what someone needs to see when they open a dashboard. That's why I care about how the data gets there.",
