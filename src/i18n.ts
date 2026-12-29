@@ -2,6 +2,8 @@
 import appShot from "./assets/proyecto-app.png";
 import obsShot from "./assets/proyecto-observatorio.png";
 import obsFranjas from "./assets/observatorio-franjas.png";
+import conShot from "./assets/proyecto-contratos.png";
+import conBarras from "./assets/contratos-barras.png";
 import homShot from "./assets/proyecto-homicidios.png";
 import homMatriz from "./assets/homicidios-matriz.png";
 
@@ -79,7 +81,7 @@ export const tour: { id: "extract" | "transform" | "validate" | "load"; station:
 /* ---------- Perfil ---------- */
 
 export const stack = [
-  "Python", "SQL", "Airflow", "dbt", "DuckDB", "ETL", "APIs", "Web scraping",
+  "Python", "SQL", "PySpark", "Databricks", "Airflow", "dbt", "DuckDB", "ETL", "APIs", "Web scraping",
   "Google Cloud", "Microsoft Fabric", "GitHub Actions", "SAP", "SharePoint",
   "n8n", "Power Automate", "Bots",
   "Power BI", "Looker Studio", "Pandas", "scikit-learn", "LightGBM",
@@ -456,7 +458,106 @@ export const caseHomicidios = {
   ],
 };
 
-export const cases = [caseHomicidios, caseObservatorio, caseModel];
+/* ---------- Caso: contratos que cambian ---------- */
+
+// Cifras de la foto del 28 de diciembre de 2026.
+export const caseContratos = {
+  path: { es: "/es/proyectos/contratos-que-cambian/", en: "/en/projects/contracts-that-change/" } as T,
+  title: { es: "Contratos que cambian", en: "Contracts that change" } as T,
+  kind: { es: "Proyecto · ingeniería de datos", en: "Project · data engineering" } as T,
+  shot: conShot,
+  shotAlt: {
+    es: "Portada del proyecto: el título «Contratos que cambian» y el porcentaje de contratos firmados de enero a marzo que tiene días añadidos: 5,9 % en 2024, 14,8 % en 2025 y 36,2 % en 2026.",
+    en: "Project cover, in Spanish: the title “Contratos que cambian” and the share of contracts signed from January to March that have added days: 5.9% in 2024, 14.8% in 2025 and 36.2% in 2026.",
+  } as T,
+  summary: {
+    es: "SECOP II muestra cómo está cada contrato público hoy, pero no siempre qué decía ayer. Este pipeline toma una foto diaria de los contratos de Antioquia y guarda cada versión.",
+    en: "Colombia's procurement platform, SECOP II, shows each public contract as it is today, but not always what it said yesterday. This pipeline takes a daily snapshot of Antioquia's contracts and keeps every version.",
+  } as T,
+  headline: {
+    value: "6×",
+    label: { es: "más contratos con días añadidos en 2026 que en 2024, en proporción", en: "the share of contracts with added days in 2026 versus 2024" } as T,
+  },
+  result: {
+    es: "Entre los contratos firmados de enero a marzo, los que tienen días añadidos pasaron de 5,9 % en 2024 a 36,2 % en 2026.",
+    en: "Among contracts signed from January to March, those with added days went from 5.9% in 2024 to 36.2% in 2026.",
+  } as T,
+  facts: [
+    { k: { es: "contratos seguidos", en: "contracts tracked" } as T, v: { es: "542.225", en: "542,225" } as T },
+    { k: { es: "cambiaron en el primer día", en: "changed on day one" } as T, v: { es: "37", en: "37" } as T },
+    { k: { es: "corrida", en: "schedule" } as T, v: { es: "diaria", en: "daily" } as T },
+    { k: { es: "costo", en: "cost" } as T, v: { es: "US$0", en: "US$0" } as T },
+  ],
+  figure: {
+    src: conBarras,
+    title: { es: "Cada vez más contratos con días añadidos", en: "More and more contracts with added days" } as T,
+    alt: {
+      es: "Barras con el porcentaje de contratos con días añadidos por año de firma: 3,8 en 2019, 7,8 en 2020, 5,5 en 2021, 6,2 en 2022, 6,8 en 2023, 5,9 en 2024, 14,8 en 2025 y 36,2 en 2026.",
+      en: "Bars with the percentage of contracts with added days by signing year: 3.8 in 2019, 7.8 in 2020, 5.5 in 2021, 6.2 in 2022, 6.8 in 2023, 5.9 in 2024, 14.8 in 2025 and 36.2 in 2026.",
+    } as T,
+    caption: {
+      es: "Contratos de Antioquia firmados entre enero y marzo, según la foto del 28 de diciembre de 2026. No cuenta los que tienen más de 3.650 días añadidos, que son errores de registro.",
+      en: "Antioquia contracts signed between January and March, from the 28 December 2026 snapshot. Chart in Spanish. Contracts with more than 3,650 added days are not counted: they are recording errors.",
+    } as T,
+  },
+  steps: [
+    {
+      id: "ingest",
+      title: { es: "Ingesta", en: "Ingestion" } as T,
+      text: {
+        es: "GitHub Actions descarga cada día la foto completa con DuckDB, en Parquet y sin datos personales, y la sube a un volumen de Databricks. Si no llegan todos los contratos, falla.",
+        en: "Every day GitHub Actions downloads the full snapshot with DuckDB, as Parquet and without personal data, and uploads it to a Databricks volume. If any contract is missing, it fails.",
+      } as T,
+    },
+    {
+      id: "check",
+      title: { es: "Revisión", en: "Checks" } as T,
+      text: {
+        es: "PySpark limpia la foto y la rechaza si está vacía, repite contratos o trae menos del 95 % de los vigentes. Una foto mala no toca el historial.",
+        en: "PySpark cleans the snapshot and rejects it if it is empty, repeats contracts or has fewer than 95% of the current ones. A bad snapshot never touches the history.",
+      } as T,
+    },
+    {
+      id: "history",
+      title: { es: "Historial", en: "History" } as T,
+      text: {
+        es: "Un solo MERGE sobre Delta Lake cierra las versiones que cambiaron y abre las nuevas (SCD2). Vigila estado, inicio, fin, valor y días añadidos.",
+        en: "A single MERGE on Delta Lake closes the versions that changed and opens the new ones (SCD2). It watches status, start, end, value and added days.",
+      } as T,
+    },
+    {
+      id: "operate",
+      title: { es: "Operación", en: "Operations" } as T,
+      text: {
+        es: "El job de Databricks se despliega desde el repositorio y dice cuántos contratos nuevos y cuántos cambios guardó. Las pruebas corren en Spark local en cada push.",
+        en: "The Databricks job is deployed from the repository and reports how many new contracts and changes it saved. Tests run on local Spark on every push.",
+      } as T,
+    },
+  ],
+  honest: {
+    es: "Que un contrato cambie no significa que algo ande mal: es una señal para mirar, no una acusación. Tampoco sé todavía si ahora se prorroga más o si se registra mejor; el historial diario empezó el 27 de diciembre de 2026 y aún es corto para responderlo.",
+    en: "A contract changing doesn't mean something is wrong: it's a reason to look, not an accusation. I also don't know yet whether contracts are extended more often or just recorded better; the daily history began on 27 December 2026 and is still too short to tell.",
+  } as T,
+  limits: {
+    es: [
+      "Solo cubre Antioquia, no todo el país.",
+      "Solo se ven los cambios desde el 27 de diciembre de 2026; lo anterior no se puede reconstruir.",
+      "Si un contrato desaparece de la fuente, su última versión sigue como vigente.",
+    ],
+    en: [
+      "It only covers Antioquia, not the whole country.",
+      "Changes are only visible from 27 December 2026; earlier ones can't be reconstructed.",
+      "If a contract disappears from the source, its last version stays as current.",
+    ],
+  } as Record<Lang, string[]>,
+  stack: ["Python", "PySpark", "Databricks", "Delta Lake", "DuckDB", "Parquet", "Socrata API", "GitHub Actions"],
+  links: [
+    { label: { es: "Código", en: "Code" } as T, href: "https://github.com/Fabio-data/contratos-que-cambian" },
+    { label: { es: "Fuente de datos", en: "Data source" } as T, href: "https://www.datos.gov.co/d/jbjy-vk9h" },
+  ],
+};
+
+export const cases = [caseContratos, caseHomicidios, caseObservatorio, caseModel];
 
 /* ---------- Textos de interfaz ---------- */
 
