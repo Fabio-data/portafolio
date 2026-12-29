@@ -1,5 +1,6 @@
 // @ts-check
 import { defineConfig, fontProviders } from "astro/config";
+import sitemap from "@astrojs/sitemap";
 
 const fontsource = (pkg, file) => `./node_modules/@fontsource-variable/${pkg}/files/${file}`;
 
@@ -7,6 +8,7 @@ const site = process.env.SITE_URL ?? process.env.URL;
 
 export default defineConfig({
   site,
+  integrations: [sitemap({ filter: (page) => new URL(page).pathname !== "/" })],
   build: { inlineStylesheets: "always" },
   fonts: [
     {

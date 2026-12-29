@@ -254,11 +254,11 @@ export const caseModel = {
   } as T,
   limits: {
     es: [
-      "Datos ficticios creados con fines educativos: los resultados no se trasladan a una cartera real.",
+      "Los datos vienen de un solo conjunto de solicitudes: los resultados pueden no servir para otra cartera.",
       "Validación con partición aleatoria, no temporal; en producción habría que validar con solicitudes posteriores.",
     ],
     en: [
-      "Fictional data created for teaching: results do not transfer to a real loan book.",
+      "The data comes from a single set of applications: results may not carry over to another loan book.",
       "Random rather than temporal split; in production it should be validated on later applications.",
     ],
   } as Record<Lang, string[]>,
