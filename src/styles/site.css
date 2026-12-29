@@ -543,6 +543,12 @@ li {
   opacity: 1;
 }
 
+@media (min-width: 900px) {
+  .hero .hold {
+    padding-bottom: 4.8rem;
+  }
+}
+
 @media (min-width: 900px) and (max-height: 760px) {
   .beat:not(.hero) .hold {
     position: relative;
