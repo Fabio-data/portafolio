@@ -173,7 +173,7 @@ export const education: { title: T; place: string; when: T }[] = [
   },
   {
     title: { es: "Diplomado en Introducción al Análisis de Datos", en: "Diploma in Introduction to Data Analysis" },
-    place: "",
+    place: "Politécnico Colombiano Jaime Isaza Cadavid",
     when: { es: "Diplomado", en: "Diploma" },
   },
 ];
