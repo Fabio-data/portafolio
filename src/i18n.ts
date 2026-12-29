@@ -559,7 +559,7 @@ export const caseContratos = {
   ],
 };
 
-export const cases = [caseHomicidios, caseObservatorio, caseContratos, caseModel];
+export const cases = [caseContratos, caseHomicidios, caseObservatorio, caseModel];
 
 /* ---------- Textos de interfaz ---------- */
 
