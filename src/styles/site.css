@@ -559,11 +559,16 @@ li {
   }
 
   .hero .copy h1.display {
-    font-size: min(13.6vw, 21svh);
+    font-size: min(13.6vw, 19svh);
   }
 
   .hero .copy h2.display {
     font-size: min(10vw, 18svh);
+  }
+
+  .hero .lead {
+    max-width: 52ch;
+    font-size: 1.15rem;
   }
 
   .hero-foot {
